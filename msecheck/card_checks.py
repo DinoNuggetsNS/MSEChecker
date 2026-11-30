@@ -201,6 +201,8 @@ def check_card(card, ctx):
             in_q = inblock.get((fi, i), False)
             if leveled and re.fullmatch(r"(?:\{[^}]+\}\s*)+:\s*[A-Za-z' \-]{0,24}", s):
                 continue        # a level / class heading such as "{1}{R}: Wizard": cost plus a short label, the abilities live in their own field
+            if s.startswith(":") or re.match(r"(?:act|chapter|stage|phase|part|work|verse|movement)\s+[ivx\d]+\s*[:\u2014\u2013-]", s, re.I):
+                continue        # a chapter / act heading such as “Act I: Descent” isn't an ability and takes no period
             nxt = lines[i + 1] if i + 1 < len(lines) else ""
             nxt_any = nxt
             if not nxt.strip():
@@ -338,7 +340,8 @@ def check_card(card, ctx):
             low = line.lower()
             if (re.search(r"\bsearch(?:es)? (?:your|their|its owner's|its controller's|that player's|each player's|"
                           r"an opponent's|target \w+'s) library\b", low)
-                    and "shuffle" not in low and not nxt.lower().lstrip().startswith("shuffle")):
+                    and "shuffle" not in low and not nxt.lower().lstrip().startswith("shuffle")
+                    and not re.match(r"\s*(?:when|whenever|if|as)\b[^,.]*\bsearch", low)):    # “Whenever a player searches …” reacts to a search; it isn't one
                 words = s.split()
                 tail = " ".join(words[-4:])
                 fix = fx(tail, tail[:-1] + ", then shuffle.", False) if tail.endswith(".") else None

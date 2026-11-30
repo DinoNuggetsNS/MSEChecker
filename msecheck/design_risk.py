@@ -33,6 +33,8 @@ def _self_safe(pre, quals, tail, selftypes=()):
     text = (pre + " " + quals + " " + tail).lower()
     if re.search(_OTHER_RX, text):
         return True
+    if re.match(r"\s*cards?\b", tail.lower()) or re.search(r"\bfrom (?:your|a|an|their|its owner's|target player's|that player's|each|exile)\b", tail.lower()):
+        return True            # “target creature card …” or a target taken from a graveyard/hand/library: it isn't on the battlefield, so it can't be the source
     if re.search(r"\bup to\b|\bopponent|\bdon't control|\bdo not control|\bdefending player|\bnot yours\b|\bthat player controls|"
                  r"\btarget player controls|\beach other\b", text):
         return True
