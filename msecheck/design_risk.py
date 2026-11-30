@@ -22,6 +22,11 @@ _STATE_WORDS = (r"tapped|untapped|attacking|blocking|blocked|damaged|enchanted|e
                 r"prepared|modified|suspected|token|entered|summoning[- ]sick")
 
 
+
+def _hw(word, text):
+    """Whole-word test, so a subtype like “Aurashaper” isn't read as the type “Aura”."""
+    return re.search(r"\b%s\b" % word, text) is not None
+
 def _self_safe(pre, quals, tail, selftypes=()):
     """True when a target can't (or needn't) be the source itself: optional (“up to”), another/other, an opponent's or something you
     don't control, a state the source isn't in (tapped, attacking, token …), or any “with / that / whose …” restriction."""
@@ -123,7 +128,7 @@ def check_design(card, ctx):
         return out
     key0 = card["rules"][0]["key"] if card["rules"] else "rule text"
     mv = _mv(card["cost"])
-    is_creature = "creature" in ty
+    is_creature = _hw("creature", ty)
     is_perm = any(t in ty for t in ("creature", "artifact", "enchantment", "land", "planeswalker", "battle"))
     selftypes = {t for t in ("creature", "artifact", "enchantment", "land", "planeswalker") if t in ty}
     lines = []
@@ -305,7 +310,7 @@ def check_design(card, ctx):
 
         # ===== 11. planeswalker free value ====================================================
         pw = re.match(r"^\[?([+\-−–]?\d+|[+\-−–]?X|0)\]?\s*:\s*(.+)$", s)
-        if pw and "planeswalker" in ty:
+        if pw and _hw("planeswalker", ty):
             cost_s, peff = pw.group(1), pw.group(2).lower()
             if not re.match(r"[\-−–]", cost_s):
                 if re.search(r"\bdestroy target\b|\bexile target\b|deals? (?:\d+|x) damage to (?:any target|target|each (?!opponent|player|other player))|"
@@ -334,7 +339,7 @@ def check_design(card, ctx):
                 "no way to stop it (It That Betrays-style loops). Make it optional or add a once-each-turn limit.")
 
         # ===== 14. instant-speed sweepers ======================================================
-        if "instant" in ty and "creature" not in ty:
+        if _hw("instant", ty) and not _hw("creature", ty):
             wm = re.search(r"\b(?:destroy|exile) all\b|deals? (?:\d+|x) damage to each (?:creature|permanent|nonland permanent)|"
                            r"all creatures [^.]*get -\d+/-\d+|return all [^.]*(?:to (?:their owners'?|its owner's) hands?)", low)
             if wm:

@@ -12,6 +12,11 @@ _REDUNDANT = [("flying", "reach", "Reach does nothing on a creature that already
 _PLACEHOLDER_ARTIST = {"unknown", "tbd", "tba", "?", "n/a", "na", "none", "artist", "artist name", "anonymous", "ai", "placeholder", "todo"}
 
 
+
+def _hw(word, text):
+    """Whole-word test, so a subtype like “Aurashaper” isn't read as the type “Aura”."""
+    return re.search(r"\b%s\b" % word, text) is not None
+
 def _types(card):
     return (card["supertype"] + " " + card["subtype"]).lower()
 
@@ -41,9 +46,9 @@ def check_extra_card(card, ctx):
     low = rules.lower()
     key = card["rules"][0]["key"] if card["rules"] else None
     typeline = " — ".join(x for x in (card["supertype"], card["subtype"]) if x) or name
-    is_token = "token" in ty
+    is_token = _hw("token", ty)
     _ls = [l.strip() for l in rules.split("\n") if l.strip()]
-    is_helper = is_token or "reminder" in ty or "msemar" in ty or (bool(_ls) and all(l.startswith("(") for l in _ls)) or not re.search(r"creature|instant|sorcery|artifact|enchantment|land|planeswalker|battle|kindred|tribal|saga|class|vehicle|equipment|aura", ty)   # keyword-reminder / token helper cards
+    is_helper = is_token or _hw("reminder", ty) or _hw("msemar", ty) or (bool(_ls) and all(l.startswith("(") for l in _ls)) or not re.search(r"creature|instant|sorcery|artifact|enchantment|land|planeswalker|battle|kindred|tribal|saga|class|vehicle|equipment|aura", ty)   # keyword-reminder / token helper cards
     is_basic = bool(re.search(r"\bbasic\b", ty))
 
     def add(sev, cat, rule, line, match, why, field=None):
@@ -68,18 +73,18 @@ def check_extra_card(card, ctx):
 
     # ---- types / stats ----
     one_face = len(card.get("faces") or []) <= 1
-    if "creature" in ty and not card["subtype"].strip() and not is_token and one_face:
+    if _hw("creature", ty) and not card["subtype"].strip() and not is_token and one_face:
         add("Needs review", "Typeline consistency", "creature-no-subtype", typeline, "Creature", "Creatures have a creature type after the dash (“Creature — Elf Druid”). This one has none.")
-    if "land" in ty and "creature" not in ty and card["cost"].strip() and one_face and not is_token:
+    if _hw("land", ty) and not _hw("creature", ty) and card["cost"].strip() and one_face and not is_token:
         add("Needs review", "Typeline consistency", "land-has-cost", typeline, card["cost"].strip(), "Lands have no mana cost, but this one has %s." % card["cost"].strip())
-    if "planeswalker" in ty and one_face and not is_token:
+    if _hw("planeswalker", ty) and one_face and not is_token:
         if not card["loyalty"].strip() and not any("loyalty" in k and "cost" not in k for k in card.get("filled", [])):
             add("Likely error", "Missing term", "pw-no-starting-loyalty", typeline, "Planeswalker", "This planeswalker has no starting loyalty filled in.")
         if card["rarity"].strip().lower() in ("common", "uncommon"):
             add("Needs review", "Rarity", "pw-low-rarity", typeline, card["rarity"], "Planeswalkers are rare or mythic rare in real sets. A %s one is unusual." % card["rarity"].strip().lower())
-    if "legendary" in ty and card["rarity"].strip().lower() == "common" and not is_token:
+    if _hw("legendary", ty) and card["rarity"].strip().lower() == "common" and not is_token:
         add("Suggestion", "Rarity", "legend-common", typeline, "Legendary", "A legendary card at common is unusual because you can't build around playing several. Check the rarity is intended.")
-    if "creature" in ty and not is_token and one_face:
+    if _hw("creature", ty) and not is_token and one_face:
         p, t = _num(card["power"]), _num(card["toughness"])
         if p is not None and t is not None:
             mv = _mv(card["cost"])
@@ -106,7 +111,7 @@ def check_extra_card(card, ctx):
                 bullets = sum(1 for x in fld["plain"].split("\n") if x.strip().startswith("•"))
                 if 0 < bullets < 2:
                     add("Likely error", "Missing term", "modal-one-option", s, m.group(0), "A “Choose …” card needs at least two bulleted modes, but this one has only one.", fld["key"])
-    if re.search(r"(?:instant|sorcery)", ty) and "creature" not in ty and not is_token and one_face:
+    if re.search(r"(?:instant|sorcery)", ty) and not _hw("creature", ty) and not is_token and one_face:
         for line in rules.split("\n"):
             unq = re.sub(r"“[^”]*”|\"[^\"]*\"", " ", re.sub(r"\([^)]*\)", " ", line))
             if re.match(r"^\s*\{[TQ]\}", unq):

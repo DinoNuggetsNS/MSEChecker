@@ -10,6 +10,11 @@ from .scryfall_data import ORACLE, keyword_block, stat_text
 # ----------------------------------------------------------------------------------------
 # Per-card checks
 # ----------------------------------------------------------------------------------------
+
+def _hw(word, text):
+    """Whole-word test, so a subtype like “Aurashaper” isn't read as the type “Aura”."""
+    return re.search(r"\b%s\b" % word, text) is not None
+
 def check_artist(card):
     """Flag a card that has no artist credit (empty or absent illustrator field). Only used for full sets."""
     if not (card["name"] or "").strip():
@@ -445,26 +450,26 @@ def check_structure(card):
 
     def add(sev, rid, match, why, rf=None, cat="Missing term"):
         out.append(mk(sev, cat, rid, typeline, match, why + stat_text(rid), None, rf, key))
-    if "aura" in ty and not re.search(r"^enchant\b", low, re.M):
+    if _hw("aura", ty) and not re.search(r"^enchant\b", low, re.M):
         add("Needs review", "aura-no-enchant", "Aura", "Aura cards need an “Enchant …” line saying what they can enchant.", REF_AURA)
-    if "equipment" in ty and not re.search(r"\bequip\b", low):
+    if _hw("equipment", ty) and not re.search(r"\bequip\b", low):
         add("Needs review", "equipment-no-equip", "Equipment", "Equipment needs an “Equip {cost}” ability to attach it.", REF_EQUIP)
-    if "vehicle" in ty and not re.search(r"\bcrew\b", low) and not re.search(r"\bbecomes? an? (?:\w+ )*creature\b", low):
+    if _hw("vehicle", ty) and not re.search(r"\bcrew\b", low) and not re.search(r"\bbecomes? an? (?:\w+ )*creature\b", low):
         add("Suggestion", "vehicle-no-crew", "Vehicle", "A Vehicle usually has a crew cost (“Crew N”).", REF_VEH)
     # Sagas: chapter numerals are usually drawn by the template from separate chapter fields, so the stored text
     # has no "I —". Accept numeral lines, chapter/level fields, or the standard lore-counter reminder text.
-    if "saga" in ty and not (
+    if _hw("saga", ty) and not (
             re.search(r"^\[?[IVX]+(?:\s*,\s*[IVX]+)*\]?\s*[—–\-:]", text, re.M)
             or any(re.search(r"chapter|level", nk(f["key"]).lower()) for f in card["rules"] if f["plain"].strip())
             or re.search(r"\blore counter\b", low)):
         add("Needs review", "saga-no-chapters", "Saga", "Sagas need chapter lines such as “I — …”.", REF_SAGA)
     # Planeswalkers: "+2:", "[+2]:", "−1:", or costs held in separate loyalty-cost fields.
-    if "planeswalker" in ty and not (card.get("loyalty_costs") or
+    if _hw("planeswalker", ty) and not (card.get("loyalty_costs") or
                                      re.search(r"^\s*\[?[+\-−–]?(?:\d+|X)\]?\s*:", text, re.M)):
         add("Needs review", "pw-no-loyalty", "Planeswalker", "Planeswalkers need loyalty abilities such as “+1: …”.", REF_PW)
-    if "equipment" in ty and re.search(r"\benchanted (?:creature|permanent)", low):
+    if _hw("equipment", ty) and re.search(r"\benchanted (?:creature|permanent)", low):
         add("Needs review", "equipment-says-enchanted", "enchanted", "Equipment refers to “equipped creature”, not “enchanted creature”.", REF_EQUIP, "Templating")
-    if "aura" in ty and re.search(r"\bequipped creature", low):
+    if _hw("aura", ty) and re.search(r"\bequipped creature", low):
         add("Needs review", "aura-says-equipped", "equipped", "Auras refer to “enchanted creature”, not “equipped creature”.", REF_AURA, "Templating")
     if re.search(r"\bkicker\b|\bmultikicker\b", low) and not re.search(r"\bkicked\b", low):
         add("Needs review", "kicker-no-payoff", "Kicker", "The card has kicker but never says what happens “if it was kicked”.", REF_KICK)
