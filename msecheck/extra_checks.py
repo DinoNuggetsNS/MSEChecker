@@ -82,7 +82,8 @@ def check_extra_card(card, ctx):
             add("Likely error", "Missing term", "pw-no-starting-loyalty", typeline, "Planeswalker", "This planeswalker has no starting loyalty filled in.")
         if card["rarity"].strip().lower() in ("common", "uncommon"):
             add("Needs review", "Rarity", "pw-low-rarity", typeline, card["rarity"], "Planeswalkers are rare or mythic rare in real sets. A %s one is unusual." % card["rarity"].strip().lower())
-    if _hw("legendary", ty) and card["rarity"].strip().lower() == "common" and not is_token:
+    if _hw("legendary", ty) and card["rarity"].strip().lower() == "common" and not is_token \
+            and (card["cost"].strip() or card.get("cost2") or _hw("land", ty) or not _hw("creature", ty)):      # a costless creature is a token
         add("Suggestion", "Rarity", "legend-common", typeline, "Legendary", "A legendary card at common is unusual because you can't build around playing several. Check the rarity is intended.")
     if _hw("creature", ty) and not is_token and one_face:
         p, t = _num(card["power"]), _num(card["toughness"])
