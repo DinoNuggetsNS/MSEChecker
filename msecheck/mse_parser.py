@@ -165,4 +165,9 @@ def make_cards(blocks):
             "artist": " ".join(plain(fval(f)).strip() for f in b.fields
                                if re.fullmatch(r"(?:illustrator|artist)", nk(f.key).lower())).strip(),
         })
+    for c in cards:        # a combined type line (“Creature — Demon”, as token templates store it) is split into type and subtype
+        if not c["subtype"] and re.search(r"[\u2014\u2013]|\s-\s", c["supertype"]):
+            parts = re.split(r"\s*[\u2014\u2013]\s*|\s+-\s+", c["supertype"], maxsplit=1)
+            if len(parts) == 2 and parts[1].strip():
+                c["supertype"], c["subtype"] = parts[0].strip(), parts[1].strip()
     return cards

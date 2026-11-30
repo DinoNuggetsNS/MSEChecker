@@ -1,5 +1,6 @@
 """MSECheck - card checks."""
 import re
+import unicodedata
 from .vocabulary import VOCAB, dl, get_dict
 from .templating import CREATURE_KW, NEEDS_COST, NEEDS_NUMBER, REF_AURA, REF_EQUIP, REF_KICK, REF_MODAL, REF_PW, REF_REVEAL, REF_SAGA, REF_SEARCH, REF_VEH, REF_X, RULES, SPELL, SYM_OK, TEMPLATES, _DUR_PHRASE, _DUR_RULES, _in_paren, _types, ref
 from .mse_parser import nk
@@ -201,7 +202,8 @@ def check_card(card, ctx):
             in_q = inblock.get((fi, i), False)
             if leveled and re.fullmatch(r"(?:\{[^}]+\}\s*)+:\s*[A-Za-z' \-]{0,24}", s):
                 continue        # a level / class heading such as "{1}{R}: Wizard": cost plus a short label, the abilities live in their own field
-            if s.startswith(":") or re.match(r"(?:act|chapter|stage|phase|part|work|verse|movement)\s+[ivx\d]+\s*[:\u2014\u2013-]", s, re.I):
+            _clean = "".join(ch for ch in s if unicodedata.category(ch) != "Cf").strip()      # without invisible/format characters
+            if re.match(r"[^\w]*:", _clean) or re.match(r"(?:act|chapter|stage|phase|part|work|verse|movement)\s+[ivx\d]+\s*[:\u2014\u2013-]", _clean, re.I):
                 continue        # a chapter / act heading such as “Act I: Descent” isn't an ability and takes no period
             nxt = lines[i + 1] if i + 1 < len(lines) else ""
             nxt_any = nxt
