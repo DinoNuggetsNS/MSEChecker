@@ -6,9 +6,36 @@ from .scryfall_data import ORACLE, _strip_name, close_for_finding, find_close_or
 from .analysis import analyze, load_text, load_upload
 from .reports import export
 from . import shortcut, symbols_data
+from . import combos as _combos
 from .mana_data import ICONS as _MANA_B64
 import base64
 _SYMBOLS_PNG = base64.b64decode("".join(symbols_data.PNG_B64))
+
+
+COMBO = {"sources": [], "next": 1, "useset": True}
+
+
+def _combo_payload():
+    """Run the combo finder over every uploaded source (and the set that is open, if the person wants it)."""
+    cards, srcs = [], []
+    if COMBO["useset"] and ST.get("kind") == "set" and ST.get("text"):
+        try:
+            oc = _combos._from_mse(ST["text"])
+            for c in oc:
+                c["source"] = ST.get("filename") or "open set"
+            cards += oc
+            srcs.append({"id": 0, "name": ST.get("filename") or "open set", "count": len(oc), "open": True})
+        except Exception:
+            pass
+    for sd in COMBO["sources"]:
+        for c in sd["cards"]:
+            cards.append(dict(c, source=sd["name"]))
+        srcs.append({"id": sd["id"], "name": sd["name"], "count": len(sd["cards"]), "open": False})
+    res = _combos.find_combos(cards)
+    for i, r in enumerate(res):
+        r["id"] = i
+    return {"sources": srcs, "total": len({c["name"].strip().lower() for c in cards}), "combos": res, "counts": _combos.summarize(res),
+            "hasset": bool(ST.get("kind") == "set" and ST.get("text")), "useset": COMBO["useset"], "setname": ST.get("filename") or ""}
 
 
 def _sets_dir():
@@ -224,7 +251,25 @@ mark{background:var(--mark);color:inherit;border-radius:2px;padding:0;margin:0}d
 .graphbtn{--c:#ee77b8;display:inline-flex;align-items:center;padding:.3rem .8rem;border-radius:99px;font-size:12.5px;font-weight:650;color:var(--c);border:1px solid color-mix(in srgb,var(--c) 58%,transparent);background:color-mix(in srgb,var(--c) 13%,transparent);box-shadow:none}
 :root[data-theme=light] .graphbtn{--c:#b8327d}
 .graphbtn::before{content:'';width:8px;height:8px;border-radius:50%;background:currentColor;opacity:.9;margin-right:.45rem}
-.graphbtn:hover{border-color:var(--c);background:color-mix(in srgb,var(--c) 20%,transparent);filter:none}.graphbtn.on{color:var(--fg);border-color:var(--c);background:color-mix(in srgb,var(--c) 26%,transparent)}
+.combobtn{--c:#c9a77c;display:inline-flex;align-items:center;padding:.3rem .8rem;border-radius:99px;font-size:12.5px;font-weight:650;color:var(--fg);border:1px solid rgba(255,255,255,.28);background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.05));backdrop-filter:blur(10px) saturate(1.4);-webkit-backdrop-filter:blur(10px) saturate(1.4);box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 1px 6px rgba(0,0,0,.18)}
+:root[data-theme=light] .combobtn{--c:#a9783a;border-color:rgba(20,20,30,.2);background:linear-gradient(180deg,rgba(255,255,255,.8),rgba(255,255,255,.35));box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 1px 6px rgba(60,30,30,.1)}
+.combobtn::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--c);margin-right:.45rem;box-shadow:0 0 6px color-mix(in srgb,var(--c) 70%,transparent)}
+.combobtn:hover{border-color:var(--c);background:linear-gradient(180deg,rgba(255,255,255,.24),rgba(255,255,255,.09));filter:none}.combobtn.on{border-color:var(--c);box-shadow:inset 0 0 0 1px var(--c),0 1px 6px rgba(0,0,0,.18)}
+.combobtn.lg{padding:.8rem 1.7rem;font-size:15px}.combobtn.lg::before{width:10px;height:10px}
+.cmb{--c:#c9a77c}:root[data-theme=light] .cmb{--c:#a9783a}
+.cmbtop{display:flex;gap:.7rem;align-items:center;flex-wrap:wrap}.cmbtop h2{margin:0;font-size:1.35rem}
+.cmbdrop{display:block;margin:.9rem 0;padding:1.2rem;border:1.5px dashed color-mix(in srgb,var(--c) 60%,transparent);border-radius:16px;text-align:center;background:var(--glass2);cursor:pointer}
+.cmbdrop.over{background:color-mix(in srgb,var(--c) 14%,transparent)}.cmbdrop b{color:var(--c)}
+.cmbsrc{display:flex;gap:.45rem;flex-wrap:wrap;margin:.6rem 0}.cmbsrc span{display:inline-flex;align-items:center;gap:.4rem;padding:.25rem .3rem .25rem .7rem;border-radius:99px;border:1px solid var(--bd2);background:var(--glass);font-size:12.5px}
+.cmbsrc button{border:0;background:transparent;color:var(--mut);cursor:pointer;font-size:14px;padding:0 .35rem;box-shadow:none}.cmbsrc button:hover{color:var(--fg)}
+.cmbchips{display:flex;gap:.4rem;flex-wrap:wrap;margin:.7rem 0}.cmbchips button{padding:.25rem .7rem;border-radius:99px;font-size:12.5px;border:1px solid var(--bd2);background:var(--glass);color:var(--fg);box-shadow:none;cursor:pointer}
+.cmbchips button.on{border-color:var(--c);background:color-mix(in srgb,var(--c) 22%,transparent)}
+.combo{padding:1rem 1.2rem;margin:.7rem 0}.combo .hd{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap}.combo .kind{font-weight:700}
+.str{font-size:11.5px;font-weight:700;padding:.12rem .55rem;border-radius:99px;border:1px solid}.str.s0{color:#ef8b6e;border-color:#ef8b6e88}.str.s1{color:#e8b93a;border-color:#e8b93a88}.str.s2{color:var(--mut);border-color:var(--bd2)}
+.cpair{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;margin:.7rem 0}@media(max-width:700px){.cpair{grid-template-columns:1fr}}
+.cc{padding:.7rem .85rem;border-radius:12px;background:var(--inset);border:1px solid var(--bd)}.cc .n{font-weight:650}.cc .t{font-size:12px;color:var(--mut);margin:.1rem 0 .35rem}.cc q{display:block;font-size:12.5px;quotes:none;border-left:2px solid var(--c);padding-left:.55rem;color:var(--fg);opacity:.9}.cc .src{font-size:11px;color:var(--mut);margin-top:.35rem}
+.combo .why{font-size:13px;color:var(--mut)}
+border-color:var(--c);background:color-mix(in srgb,var(--c) 20%,transparent);filter:none}.graphbtn.on{color:var(--fg);border-color:var(--c);background:color-mix(in srgb,var(--c) 26%,transparent)}
 .chartbox{padding:1.3rem 1.4rem;margin:.9rem 0}#cxrem{padding:.5rem 1rem;font-size:14px}.charthead{display:flex;gap:1rem;align-items:center;flex-wrap:wrap}.charthead>.mut{margin-left:auto}
 .chartsel{font-size:1.05rem;font-weight:650;padding:.55rem 1rem;border-radius:12px;min-width:min(380px,100%)}.chartsub{color:var(--mut);margin:.8rem 0 .4rem}
 .chart{width:100%;height:auto;display:block}.chart .grid{stroke:var(--bd);stroke-width:1}.chart .tick,.chart .xl,.chart .xs,.chart .axl{fill:var(--mut);font-size:12.5px}.chart .xl{fill:var(--fg);font-size:13px;font-weight:550}.chart .axl{font-size:12px;letter-spacing:.04em}
@@ -266,6 +311,7 @@ mark{background:var(--mark);color:inherit;border-radius:2px;padding:0;margin:0}d
   </div>
   <div id=extrabar class=extrabar hidden>
     <button id=graphs class=graphbtn type=button title="Show graphs about your set instead of the cards">Graphs</button>
+    <button id=combos class=combobtn type=button title="Upload sets or a text list of cards and look for two-card combos">Combos</button>
   </div>
 </div></header>
 <main>
@@ -279,6 +325,7 @@ mark{background:var(--mark);color:inherit;border-radius:2px;padding:0;margin:0}d
         <label class="btn pri lg" for=file>Choose a file</label><input type=file id=file accept=".mse-set,.zip,.txt" hidden>
         <button class="btn ghost lg" id=showpaste type=button>Individual card</button>
         <button class="btn ghost lg" id=backres type=button hidden>Back to results</button>
+        <button class="btn ghost lg combobtn" id=combohero type=button title="Upload sets or a text list of cards and look for two-card combos">Combos</button>
       </div>
       <p class=hint>or drop a <b>.mse-set</b> file anywhere in this window</p>
       <div id=pastebox class="glass paste" hidden>
@@ -305,6 +352,7 @@ mark{background:var(--mark);color:inherit;border-radius:2px;padding:0;margin:0}d
   </div>
   <p class=short><button id=mkshort class=btn type=button hidden>Add a Desktop shortcut</button></p>
 </section>
+<section id=combopanel class=cmb hidden></section>
 <section id=dash hidden><div id=summary class=glass></div><div id=cards></div><div id=charts hidden></div></section>
 </main>
 <script>
@@ -433,8 +481,8 @@ async function post(path,body,raw){
   const j=await r.json();if(j.error){alert(j.error);return null}return j}catch(e){alert('Request failed: '+e);return null}}
 function setCompact(v){compact=v;pg=0;const b=$('#collapse');b.textContent=v?'▦ Expand all':'▤ Collapse all';b.title=v?'Show the full cards again':'Condense the results into a quick-look table';if(D)draw()}
 function setLoaded(v){$('#topin').classList.toggle('loaded',v);document.body.classList.toggle('plain',v)}
-function showHero(){window.__lensOff&&window.__lensOff();$('#hero').hidden=false;$('#dash').hidden=true;$('#backres').hidden=!D;['#filters','#q','#sortwrap','#collapse','#extrabar'].forEach(s=>$(s).hidden=true);$('#extras').classList.remove('open');$('#extras').setAttribute('aria-expanded',false);setLoaded(false);window.scrollTo(0,0)}
-function showDash(){window.__lensOff&&window.__lensOff();$('#hero').hidden=true;$('#dash').hidden=false;$('#filters').hidden=false;$('#q').hidden=false;$('#sortwrap').hidden=false;$('#collapse').hidden=false;setLoaded(true);if(chartMode)setChart(true)}
+function showHero(){cbReset();window.__lensOff&&window.__lensOff();$('#hero').hidden=false;$('#dash').hidden=true;$('#backres').hidden=!D;['#filters','#q','#sortwrap','#collapse','#extrabar'].forEach(s=>$(s).hidden=true);$('#extras').classList.remove('open');$('#extras').setAttribute('aria-expanded',false);setLoaded(false);window.scrollTo(0,0)}
+function showDash(){cbReset();window.__lensOff&&window.__lensOff();$('#hero').hidden=true;$('#dash').hidden=false;$('#filters').hidden=false;$('#q').hidden=false;$('#sortwrap').hidden=false;$('#collapse').hidden=false;setLoaded(true);if(chartMode)setChart(true)}
 function render(d){
   if(!d)return;D=d;FM={};
   d.cards.forEach(c=>c.findings.forEach(f=>FM[f.id]=f));
@@ -648,16 +696,46 @@ async function copyChart(){
     try{await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]);flash('✓ Copied')}
     catch(_){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='msecheck-graph.png';document.body.appendChild(a);a.click();a.remove();flash('Saved as PNG')}
   }catch(e){flash('Could not copy')}}
+let CB=null,cbMode=false,cbStr='',cbType='';
+function cbReset(){cbMode=false;$('#combopanel').hidden=true;const b=$('#combos');b.classList.remove('on');b.textContent='Combos';if(!chartMode)$('#filters').classList.remove('chartmode')}
+function showCombos(){cbMode=true;$('#hero').hidden=true;$('#dash').hidden=true;$('#combopanel').hidden=false;const b=$('#combos');b.classList.add('on');b.textContent=D?'Back to cards':'Back';
+  $('#filters').classList.add('chartmode');['#q','#sortwrap','#collapse'].forEach(x=>$(x).hidden=true);window.scrollTo(0,0);cbLoad()}
+function hideCombos(){if(D)showDash();else showHero()}
+async function cbLoad(){const r=await post('/api/combos/run',{});if(r){CB=r;cbDraw()}}
+async function cbAdd(files){for(const f of files){const r=await post('/api/combos/add?name='+encodeURIComponent(f.name),f,true);if(r)CB=r}if(CB)cbDraw()}
+function cbCard(c){return `<div class=cc><div class=n>${esc(c.name)} <span class=mcost>${symCost(c.cost)}</span></div><div class=t>${esc(c.type)}${c.pt?' · '+esc(c.pt):''}</div><q>${S(esc(c.line))}</q>${c.source?`<div class=src>${esc(c.source)}</div>`:''}</div>`}
+function cbDraw(){const P=$('#combopanel');if(!CB)return;
+  const STRS=['Likely infinite','Strong synergy','Possible'];
+  let list=CB.combos.filter(c=>(!cbStr||c.strength===cbStr)&&(!cbType||c.type===cbType));
+  const types=Object.entries(CB.counts).sort((a,b)=>b[1]-a[1]);
+  const sc=n=>CB.combos.filter(c=>c.strength===n).length;
+  P.innerHTML=`<div class="glass chartbox"><div class=cmbtop><h2>Combo finder</h2><span class=mut>Looks for two-card combos only. It does not check for mistakes.</span></div>
+  <p class=mut style="font-size:13px;margin:.4rem 0 0">Add as many .mse-set files or text lists as you like, and every card is compared with every other card, across files. Results are spotted from the card wording, so read the matching lines to confirm each one works.</p>
+  <label class=cmbdrop id=cmbdrop><input type=file id=cmbfile multiple accept=".mse-set,.zip,.txt,.text,.md" hidden><b>Add sets or a text file</b><br><span class=mut style="font-size:12.5px">Click here or drop files. Text lists: a blank line between cards, name (and cost) first, then type line, then rules.</span></label>
+  <div class=cmbsrc>${CB.hasset?`<span><label style="display:inline-flex;gap:.35rem;align-items:center;cursor:pointer"><input type=checkbox id=cmbuse ${CB.useset?'checked':''}> Include open set${CB.setname?' ('+esc(CB.setname)+')':''}</label></span>`:''}${CB.sources.filter(x=>!x.open).map(x=>`<span>${esc(x.name)} · ${x.count} cards<button data-rm=${x.id} title="Remove" aria-label="Remove ${esc(x.name)}">×</button></span>`).join('')}${CB.sources.some(x=>!x.open)?'<span><button id=cmbclear style="padding:0 .5rem;font-size:12.5px">Clear all</button></span>':''}</div>
+  <div class=mut style="font-size:13px">${CB.total} unique cards checked · <b style="color:var(--fg)">${CB.combos.length}</b> combo${CB.combos.length===1?'':'s'} found${CB.combos.length>=400?' (showing the strongest 400)':''}</div>
+  ${CB.combos.length?`<div class=cmbchips><button data-s="" class="${!cbStr?'on':''}">All strengths</button>${STRS.map(n=>`<button data-s="${n}" class="${cbStr===n?'on':''}">${n} (${sc(n)})</button>`).join('')}</div>
+  <div class=cmbchips><button data-t="" class="${!cbType?'on':''}">All types</button>${types.map(([t,n])=>`<button data-t="${esc(t)}" class="${cbType===t?'on':''}">${esc(t)} (${n})</button>`).join('')}</div>`:''}</div>
+  ${list.map(c=>`<div class="glass combo"><div class=hd><span class=kind>${esc(c.type)}</span><span class="str s${STRS.indexOf(c.strength)}">${c.strength}</span></div><div class=cpair>${c.cards.map(cbCard).join('')}</div><div class=why>${esc(c.why)}</div></div>`).join('')}
+  ${!CB.sources.length&&!CB.hasset?'<p class=mut style="text-align:center;margin:2rem 0">Nothing loaded yet. Add a set or a text file above.</p>':(!CB.combos.length?'<p class=mut style="text-align:center;margin:2rem 0">No two-card combos found in these cards.</p>':'')}`;
+  const inp=$('#cmbfile');inp.onchange=e=>{cbAdd([...e.target.files]);e.target.value=''};
+  const dz=$('#cmbdrop');['dragenter','dragover'].forEach(v=>dz.addEventListener(v,e=>{e.preventDefault();e.stopPropagation();dz.classList.add('over')}));
+  ['dragleave','drop'].forEach(v=>dz.addEventListener(v,e=>{e.preventDefault();e.stopPropagation();dz.classList.remove('over');if(v==='drop')cbAdd([...e.dataTransfer.files])}));
+  P.querySelectorAll('[data-rm]').forEach(b=>b.onclick=async e=>{e.preventDefault();const r=await post('/api/combos/remove',{id:+b.dataset.rm});if(r){CB=r;cbDraw()}});
+  const cl=$('#cmbclear');if(cl)cl.onclick=async e=>{e.preventDefault();const r=await post('/api/combos/clear',{});if(r){CB=r;cbDraw()}};
+  const us=$('#cmbuse');if(us)us.onchange=async()=>{const r=await post('/api/combos/run',{useset:us.checked});if(r){CB=r;cbDraw()}};
+  P.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{cbStr=b.dataset.s;cbDraw()});
+  P.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{cbType=b.dataset.t;cbDraw()})}
 function setChart(on){chartMode=on;$('#cards').hidden=on;$('#charts').hidden=!on;$('#summary').hidden=on;const b=$('#graphs');b.classList.toggle('on',on);b.textContent=on?'Back to cards':'Graphs';
   $('#filters').classList.toggle('chartmode',on);$('#collapse').hidden=on||!D;$('#sortwrap').classList.toggle('chartmode',on)
   if(D){if(on)drawCharts();else draw()}}
 async function upload(f){if(!f)return;pg=0;showDone=false;Object.values(FILT).forEach(f=>f.set.clear());if(chartMode)setChart(false);render(await post('/api/upload?name='+encodeURIComponent(f.name),f,true))}
 $('#file').onchange=e=>{upload(e.target.files[0]);e.target.value=''};
 let dragN=0;
-addEventListener('dragenter',e=>{e.preventDefault();dragN++;$('#dropveil').hidden=false});
+addEventListener('dragenter',e=>{e.preventDefault();dragN++;$('#dropveil').textContent=cbMode?'Drop sets or text files to look for combos':'Drop your .mse-set file to check it';$('#dropveil').hidden=false});
 addEventListener('dragleave',e=>{dragN=Math.max(0,dragN-1);if(!dragN)$('#dropveil').hidden=true});
 addEventListener('dragover',e=>e.preventDefault());
-addEventListener('drop',e=>{e.preventDefault();dragN=0;$('#dropveil').hidden=true;upload(e.dataTransfer.files[0])});
+addEventListener('drop',e=>{e.preventDefault();dragN=0;$('#dropveil').hidden=true;if(cbMode){cbAdd([...e.dataTransfer.files]);return}upload(e.dataTransfer.files[0])});
 let orSeen=0;
 async function pollOracle(){
   try{const r=await (await fetch('/api/status')).json();
@@ -669,6 +747,7 @@ async function pollOracle(){
   }catch(_){}}
 pollOracle();
 $('#showpaste').onclick=()=>{const b=$('#pastebox');b.hidden=!b.hidden;if(!b.hidden)$('#ctext').focus()};
+$('#combos').onclick=()=>cbMode?hideCombos():showCombos();$('#combohero').onclick=showCombos;
 $('#backres').onclick=showDash;$('#home').onclick=e=>{e.preventDefault();showHero()};
 /* single-card form: live symbol preview */
 (function(){
@@ -962,6 +1041,23 @@ class Handler(BaseHTTPRequestHandler):
                     name = urllib.parse.parse_qs(u.query).get("name", ["set.mse-set"])[0]
                     load_upload(name, raw)
                     return self.js(analyze())
+                if u.path == "/api/combos/add":
+                    name = urllib.parse.parse_qs(u.query).get("name", ["cards.txt"])[0]
+                    cards = _combos.read_cards(name, raw)
+                    if not cards:
+                        raise ValueError("No cards were found in “%s”. Use a .mse-set file, or a text list with a blank line between cards." % name)
+                    COMBO["sources"].append({"id": COMBO["next"], "name": name, "cards": cards})
+                    COMBO["next"] += 1
+                    return self.js(_combo_payload())
+                if u.path in ("/api/combos/run", "/api/combos/remove", "/api/combos/clear"):
+                    body = json.loads(raw or b"{}")
+                    if u.path.endswith("remove"):
+                        COMBO["sources"] = [x for x in COMBO["sources"] if x["id"] != body.get("id")]
+                    elif u.path.endswith("clear"):
+                        COMBO["sources"] = []
+                    if "useset" in body:
+                        COMBO["useset"] = bool(body["useset"])
+                    return self.js(_combo_payload())
                 if u.path == "/api/oracle":
                     n = load_oracle(raw)
                     return self.js({"oracle": n, "result": analyze() if ST["kind"] else None})

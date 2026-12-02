@@ -60,3 +60,18 @@ class Extra(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Combos(unittest.TestCase):
+    def test_pairs(self):
+        from msecheck.combos import find_combos, read_cards
+        txt = (
+            "Sanguine Bond {3}{B}{B}\nEnchantment\nWhenever you gain life, target opponent loses that much life.\n\n"
+            "Exquisite Blood {4}{B}\nEnchantment\nWhenever an opponent loses life, you gain that much life.\n\n"
+            "Plain Bear {1}{G}\nCreature \u2014 Bear\n2/2\n"
+        )
+        cards = read_cards("x.txt", txt.encode())
+        self.assertEqual(len(cards), 3)
+        found = find_combos([dict(c, source="x") for c in cards])
+        self.assertEqual([(r["type"], sorted(c["name"] for c in r["cards"])) for r in found],
+                         [("Infinite Damage", ["Exquisite Blood", "Sanguine Bond"])])
