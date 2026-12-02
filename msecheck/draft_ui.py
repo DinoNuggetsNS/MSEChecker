@@ -68,8 +68,8 @@ const GUILD={WU:'Azorius',WB:'Orzhov',WR:'Boros',WG:'Selesnya',UB:'Dimir',UR:'Iz
 const DCNAME={W:'White',U:'Blue',B:'Black',R:'Red',G:'Green'},CHEX={W:'#e6dcb8',U:'#4e86c4',B:'#6e6670',R:'#c6563f',G:'#528d56'};
 const RANKN={C:'Common',U:'Uncommon',R:'Rare',M:'Mythic rare'};
 const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-const MANA=__MANA__;
-function drBack(){const s=`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 500 700'><defs><pattern id='p' width='28' height='28' patternUnits='userSpaceOnUse' patternTransform='rotate(45)'><rect width='28' height='28' fill='#1e1842'/><path d='M0 14h28M14 0v28' stroke='#2a2358' stroke-width='2'/></pattern><radialGradient id='g' cx='50%' cy='45%' r='60%'><stop offset='0' stop-color='#4a3a8c'/><stop offset='1' stop-color='#1a1438'/></radialGradient></defs><rect width='500' height='700' rx='34' fill='#0d0a1e'/><rect x='22' y='22' width='456' height='656' rx='20' fill='url(#p)' stroke='#c9a540' stroke-width='5'/><rect x='40' y='40' width='420' height='620' rx='12' fill='none' stroke='#c9a540' stroke-width='2' opacity='.7'/><ellipse cx='250' cy='350' rx='165' ry='250' fill='url(#g)' stroke='#c9a540' stroke-width='5'/><ellipse cx='250' cy='350' rx='140' ry='224' fill='none' stroke='#c9a540' stroke-width='1.5' opacity='.6'/><path d='M250 150 L312 262 L250 374 L188 262Z' fill='#0d0a1e' stroke='#c9a540' stroke-width='4'/><circle cx='250' cy='262' r='26' fill='#c9a540'/><circle cx='250' cy='262' r='15' fill='#1a1438'/><path d='M168 418h164' stroke='#c9a540' stroke-width='2' opacity='.6'/>${[...'WUBRG'].map((k,i)=>`<image x='${250+(i-2)*60-25}' y='${436}' width='50' height='50' href='data:image/png;base64,${MANA[k]}'/>`).join('')}<text x='250' y='92' font-family='Georgia,serif' font-size='34' fill='#c9a540' text-anchor='middle' letter-spacing='6'>DRAFT</text><text x='250' y='632' font-family='Georgia,serif' font-size='34' fill='#c9a540' text-anchor='middle' letter-spacing='6' transform='rotate(180 250 622)'>DRAFT</text></svg>`;
+const GOLD='__GOLD__';
+function drBack(){const s=`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 500 700'><defs><pattern id='p' width='28' height='28' patternUnits='userSpaceOnUse' patternTransform='rotate(45)'><rect width='28' height='28' fill='#1e1842'/><path d='M0 14h28M14 0v28' stroke='#2a2358' stroke-width='2'/></pattern><radialGradient id='g' cx='50%' cy='45%' r='60%'><stop offset='0' stop-color='#4a3a8c'/><stop offset='1' stop-color='#1a1438'/></radialGradient></defs><rect width='500' height='700' rx='34' fill='#0d0a1e'/><rect x='22' y='22' width='456' height='656' rx='20' fill='url(#p)' stroke='#c9a540' stroke-width='5'/><rect x='40' y='40' width='420' height='620' rx='12' fill='none' stroke='#c9a540' stroke-width='2' opacity='.7'/><ellipse cx='250' cy='350' rx='165' ry='250' fill='url(#g)' stroke='#c9a540' stroke-width='5'/><ellipse cx='250' cy='350' rx='140' ry='224' fill='none' stroke='#c9a540' stroke-width='1.5' opacity='.6'/><image x='160' y='262' width='180' height='173' href='data:image/png;base64,${GOLD}'/><text x='250' y='480' text-anchor='middle' font-family='Georgia,serif' font-size='34' letter-spacing='4' fill='#d4af4a'>MSECheck</text></svg>`;
   document.documentElement.style.setProperty('--back',`url("data:image/svg+xml;utf8,${encodeURIComponent(s)}")`)}
 drBack();
 function drKey(s){return String(s||'').toLowerCase().replace(/\.[a-z0-9]{2,4}$/,'').replace(/[^\p{L}\p{N}]+/gu,'')}
@@ -280,7 +280,7 @@ addEventListener('resize',()=>{if(DR.on)drFit()});
 """
 
 
-import json as _json
-from .mana_data import ICONS as _ICONS
 
-JS = JS.replace("__MANA__", _json.dumps({k: "".join(_ICONS[k]) for k in "WUBRG"}))
+from .back_data import GOLD_LOGO_B64 as _GOLD
+
+JS = JS.replace("__GOLD__", _GOLD)
