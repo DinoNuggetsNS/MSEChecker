@@ -54,7 +54,7 @@ CSS = r"""
 .drender{margin:.8rem 0;padding:.8rem 1rem;border-radius:12px;background:var(--inset);border:1px solid var(--bd)}.drender h4{margin:0 0 .25rem;font-size:14px}
 .drender input[type=text]{width:min(520px,100%);padding:.35rem .6rem;border-radius:8px;border:1px solid var(--bd2);background:var(--glass);color:var(--fg);font:inherit;font-size:13px}
 .dprog{height:8px;border-radius:99px;background:var(--glass);overflow:hidden;margin:.45rem 0}.dprog i{display:block;height:100%;background:var(--c);transition:width .4s}
-.dtop{display:flex;align-items:center;gap:.7rem;flex-wrap:wrap}.dtop h2{margin:0 .4rem 0 0}.dsmall{padding:.3rem .9rem;font-size:13px}
+.dtop{display:flex;align-items:center;gap:.7rem;flex-wrap:wrap}.dtop h2{margin:0 auto 0 0}.dsmall{padding:.3rem .9rem;font-size:13px}
 .dpickbar{position:sticky;bottom:12px;z-index:20;display:flex;justify-content:center;pointer-events:none}.dpickbar button{pointer-events:auto}
 """
 
