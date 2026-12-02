@@ -655,10 +655,11 @@ function setChart(on){chartMode=on;$('#cards').hidden=on;$('#charts').hidden=!on
 async function upload(f){if(!f)return;pg=0;showDone=false;Object.values(FILT).forEach(f=>f.set.clear());if(chartMode)setChart(false);render(await post('/api/upload?name='+encodeURIComponent(f.name),f,true))}
 $('#file').onchange=e=>{upload(e.target.files[0]);e.target.value=''};
 let dragN=0;
-addEventListener('dragenter',e=>{e.preventDefault();dragN++;$('#dropveil').hidden=false});
-addEventListener('dragleave',e=>{dragN=Math.max(0,dragN-1);if(!dragN)$('#dropveil').hidden=true});
+const isFileDrag=e=>!!(e.dataTransfer&&[...(e.dataTransfer.types||[])].includes('Files'));
+addEventListener('dragenter',e=>{e.preventDefault();if(!isFileDrag(e))return;dragN++;$('#dropveil').hidden=false});
+addEventListener('dragleave',e=>{if(!isFileDrag(e))return;dragN=Math.max(0,dragN-1);if(!dragN)$('#dropveil').hidden=true});
 addEventListener('dragover',e=>e.preventDefault());
-addEventListener('drop',e=>{e.preventDefault();dragN=0;$('#dropveil').hidden=true;upload(e.dataTransfer.files[0])});
+addEventListener('drop',e=>{e.preventDefault();dragN=0;$('#dropveil').hidden=true;if(isFileDrag(e))upload(e.dataTransfer.files[0])});
 let orSeen=0;
 async function pollOracle(){
   try{const r=await (await fetch('/api/status')).json();

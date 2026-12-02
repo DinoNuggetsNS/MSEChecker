@@ -86,3 +86,11 @@ class Render(unittest.TestCase):
         open(os.path.join(d, "Downloads", "MSE", "mse.exe"), "w").close()
         self.assertTrue(mse_render._walk([d], 4).endswith("mse.exe"))
         self.assertEqual(mse_render._walk([d], 1), "")
+
+
+class UngluedBasicsTest(unittest.TestCase):
+    def test_all_five_basics_embedded_in_page(self):
+        from msecheck import basics_data, web_ui
+        self.assertEqual(sorted(basics_data.UNGLUED), list("BGRUW"))
+        self.assertNotIn("__UNGL__", web_ui.PAGE)
+        self.assertIn("data:image/jpeg;base64,", web_ui.PAGE)

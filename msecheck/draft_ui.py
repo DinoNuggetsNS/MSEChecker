@@ -49,6 +49,21 @@ CSS = r"""
 .dcurve{display:flex;gap:.35rem;align-items:flex-end;height:80px;margin:.5rem 0}.dcurve div{flex:1;text-align:center;font-size:11px;color:var(--mut)}.dcurve i{display:block;background:var(--c);border-radius:4px 4px 0 0;margin-bottom:2px;min-height:2px}
 .dbots{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:.8rem}.dbot{padding:.8rem 1rem}.dbot h4{margin:0 0 .2rem}
 .dmodal{position:fixed;inset:0;z-index:120;display:grid;place-items:center;background:rgba(0,0,0,.72);backdrop-filter:blur(6px)}.dmodal .mcw{--cw:min(360px,80vw);cursor:default}.dmodal .mcw:hover{transform:none}
+.pb{margin-top:.6rem}.pbbar{display:flex;flex-wrap:wrap;gap:.6rem 1.1rem;align-items:center;margin:.4rem 0 .8rem}
+.pbseg{display:inline-flex;gap:.25rem;align-items:center;font-size:12.5px;color:var(--mut)}
+.pbseg button,.pbbtn{padding:.28rem .8rem;border-radius:99px;border:1px solid var(--bd2);background:var(--glass);color:var(--fg);cursor:pointer;font-size:12.5px;box-shadow:none}
+.pbseg button.on{border-color:var(--c);background:color-mix(in srgb,var(--c) 26%,transparent);font-weight:650}
+.pbbasics{display:inline-flex;gap:.45rem;align-items:center;font-size:12.5px;color:var(--mut);flex-wrap:wrap}
+.bb{display:inline-flex;align-items:center;gap:.2rem;padding:.1rem .3rem;border-radius:99px;background:var(--inset);border:1px solid var(--bd)}
+.bb button{width:22px;height:22px;padding:0;border-radius:50%;border:0;background:transparent;color:var(--fg);cursor:pointer;font-size:15px;line-height:1;box-shadow:none}.bb button:hover{background:var(--glass)}.bb b{min-width:1.2em;text-align:center;font-size:13px;color:var(--fg)}
+.pbz{border-radius:14px;border:1px dashed var(--bd2);padding:.6rem .8rem;margin:.6rem 0;min-height:96px;transition:background .12s,border-color .12s}.pbz.over{border-color:var(--c);background:color-mix(in srgb,var(--c) 10%,transparent)}
+.pbz h4{margin:0 0 .4rem;font-size:14px}.pbz h4 span{font-weight:400;color:var(--mut);font-size:12.5px}
+.pbb{display:flex;gap:.8rem;flex-wrap:wrap;align-items:flex-start;min-height:40px}.pbcol{min-width:170px;flex:1}.pbb.stk .pbcol{flex:none;min-width:0;width:var(--sw)}
+.pbempty{color:var(--mut);font-size:13px;padding:.5rem 0}
+.pbb .pk{cursor:grab;user-select:none}.pbb .pk.dragging,.sk.dragging{opacity:.35}
+.stack{display:flex;flex-direction:column}.sk{position:relative;width:var(--sw);margin-top:calc(var(--sw)*-1.12);cursor:grab;user-select:none}.sk:first-child{margin-top:0}.sk:hover{z-index:20}
+.sk .mcw{--cw:var(--sw)}.sk .mcw:hover{transform:none}.sk .flipper{transition:none}.sk .fc{box-shadow:0 2px 6px rgba(0,0,0,.5)}
+.dhov{position:fixed;z-index:140;pointer-events:none;width:280px}.dhov .mcw{--cw:280px;cursor:default}.dhov .mcw:hover{transform:none}
 .dtoast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);z-index:130;padding:.5rem 1.1rem;border-radius:99px;background:var(--glass);border:1px solid var(--bd2);backdrop-filter:blur(10px);font-size:13px}
 .fc.ci{background:#000}.fc.ci img{width:100%;height:100%;display:block;object-fit:fill}
 .drender{margin:.8rem 0;padding:.8rem 1rem;border-radius:12px;background:var(--inset);border:1px solid var(--bd)}.drender h4{margin:0 0 .25rem;font-size:14px}
@@ -105,7 +120,7 @@ function drPool(){const raw=(D&&D.cards)||[];const any=raw.some(c=>drRar(c.rarit
       creature:/\bcreature\b/i.test(ty),land,artifact:/\bartifact\b/i.test(ty),fix};o.rate=drRate(o);out.push(o)});return out}
 function drFrame(c){if(c.colors.length>=2)return'cGold';if(c.colors.length===1)return'c'+c.colors[0];if(c.land)return'cL';if(c.artifact)return'cA';return'cC'}
 function drRules(t){return String(t||'').split('\n').map(l=>l.trim()).filter(Boolean).map(l=>`<p>${S(esc(l).replace(/\(([^()]*)\)/g,'<i>($1)</i>'))}</p>`).join('')}
-function drFace(c,up,extra){const nm=esc(c.name),fr=drFrame(c),fl=String(c.flavor||'').trim(),im=drImgFor(c);
+function drFace(c,up,extra){const nm=esc(c.name),fr=drFrame(c),fl=String(c.flavor||'').trim(),im=c.img||drImgFor(c);
   if(im)return `<div class="mcw ${extra||''}" data-uid="${c.uid||''}" data-id="${c.id}"><div class="flipper${up?' up':''}"><div class="fc bk"></div><div class="fc fr ci"><img src="${im}" alt="${nm}" draggable=false></div></div></div>`;
   return `<div class="mcw ${extra||''}" data-uid="${c.uid||''}" data-id="${c.id}"><div class="flipper${up?' up':''}"><div class="fc bk"></div><div class="fc fr"><div class="mf ${fr}"><div class="mn"><b>${nm}</b><span class=mcost>${symCost(c.cost)}</span></div>
   <div class=ma><div class=wm>${esc((c.type.match(/[A-Za-z]/)||[''])[0])}</div>${c.image?`<img loading=lazy src="/art?n=${encodeURIComponent(c.image)}" alt="" onerror="this.remove()">`:''}</div>
@@ -114,7 +129,7 @@ function drFace(c,up,extra){const nm=esc(c.name),fr=drFrame(c),fl=String(c.flavo
   ${c.pt?`<div class=mpt>${esc(c.pt)}</div>`:c.loyalty?`<div class=mpt>${esc(c.loyalty)}</div>`:''}
   <div class=mfoot><span>${esc(c.artist||'')}</span><span>${c.rar} · ${esc(S0())}</span></div></div></div></div></div>`}
 function S0(){return (D&&D.file||'').replace(/\.[^.]*$/,'').slice(0,18)}
-function drFit(root){(root||document).querySelectorAll('#draftpanel .mx,.dmodal .mx').forEach(b=>{const f=b.querySelector('.fit');if(!f)return;const w=b.closest('.fc').clientWidth||200;let fs=w*.052;b.style.fontSize=fs+'px';let n=0;while(f.scrollHeight>b.clientHeight-2&&fs>w*.028&&n++<40){fs-=w*.0012;b.style.fontSize=fs+'px'}})}
+function drFit(root){(root||document).querySelectorAll('#draftpanel .mx,.dmodal .mx,.dhov .mx').forEach(b=>{const f=b.querySelector('.fit');if(!f)return;const w=b.closest('.fc').clientWidth||200;let fs=w*.052;b.style.fontSize=fs+'px';let n=0;while(f.scrollHeight>b.clientHeight-2&&fs>w*.028&&n++<40){fs-=w*.0012;b.style.fontSize=fs+'px'}})}
 /* ---- packs and bots */
 function drPrepPools(){const all=DR.cards,by=r=>all.filter(c=>c.rar===r);DR.pools={C:by('C'),U:by('U'),R:by('R'),M:by('M')}}
 function drMakePack(){const P=DR.pools,size=DR.cfg.size,used=new Set(),pack=[];const take=(arr,n)=>{const a=shuf(arr.filter(c=>!used.has(c.id)));const r=a.slice(0,n);r.forEach(c=>used.add(c.id));return r};
@@ -184,7 +199,7 @@ function drArchStrengthFor(P){const m={};DPAIRS.forEach(p=>m[p]={p,g:0});P.forEa
 function drStart(){DR.cards=drPool();if(DR.cards.length<4)return;drPrepPools();DR.uid=0;DR.round=0;DR.me={picks:[]};DR.opened=[];
   if(DR.cfg.mode==='draft')drNewBots();dealRound()}
 function dealRound(){const P=DR.cfg.mode==='draft'?DR.cfg.players:1;DR.hands=Array.from({length:P},()=>drMakePack());DR.pick=0;DR.sel=null;DR.counted=false;DR.reveal=DR.cfg.flip;drPickView()}
-function drHeader(){const c=DR.cfg;if(c.mode==='open'){const last=DR.round>=c.packs-1;return`<div class=dt>Booster pack #${DR.round+1} of ${c.packs}</div>${DR.revealed?`<button class=dgo id=dnext>${last?'Finish and see everything':'Open next pack'}</button>`:'<div>Opening…</div>'}<div class=mut style="font-size:13px">${DR.opened.length+(DR.counted?0:0)} cards opened so far</div><button class="dgo dsmall" id=dsetup style="background:transparent">Back to setup</button>`}
+function drHeader(){const c=DR.cfg;if(c.mode==='open'){const last=DR.round>=c.packs-1;return`<div class=dt>Booster pack #${DR.round+1} of ${c.packs}</div>${DR.revealed?`<button class=dgo id=dnext>${last?'Your pool':'Open next pack'}</button>`:'<div>Opening…</div>'}<div class=mut style="font-size:13px">${DR.opened.length+(DR.counted?0:0)} cards opened so far</div><button class="dgo dsmall" id=dsetup style="background:transparent">Back to setup</button>`}
   return`<div class=dt>Your Pack (${DR.hands[0].length})</div><div>Pack #${DR.round+1}, Pick #${DR.pick+1}</div>${c.timer?`<div id=dtime>⏱ ${DR.t}</div>`:''}<div>${DR.reveal&&!DR.revealed?'Opening…':'Pick a card'}</div><button class="dgo dsmall" id=dsetup style="background:transparent">Back to setup</button>`}
 function drBindHead(){const q=$('#dsetup');if(q)q.onclick=drSetup;const b=$('#dnext');if(b)b.onclick=()=>{DR.counted=false;DR.round++;if(DR.round>=DR.cfg.packs)return drResults();dealRound()}}
 function drPickView(){drClear();DR.view='pick';const c=DR.cfg,hand=DR.hands[0],open=c.mode==='open';DR.revealed=!DR.reveal;DR.t=c.timer;
@@ -214,7 +229,7 @@ function drPoolBar(){const el=$('#dpool');if(!el)return;const p=DR.me.picks;cons
   el.innerHTML=`<div class=dpool><button id=dptog>Your picks (${p.length}) ${open?'▾':'▸'}</button> <span class=mut style="font-size:12.5px">${COLS.split('').map(x=>`${S('{'+x+'}')} ${cnt[x]||0}`).join('  ·  ')}</span>
   <div class=dbar>${COLS.split('').map(x=>`<i style="width:${p.length?(cnt[x]||0)/p.length*100:0}%;background:${CHEX[x]}"></i>`).join('')}</div>
   ${open?`<div class=dpcols>${['W','U','B','R','G','Gold','Other'].map(k=>{const l=p.filter(c=>k==='Gold'?c.colors.length>1:k==='Other'?(c.colors.length===0):(c.colors.length===1&&c.colors[0]===k)).sort((a,b)=>a.mv-b.mv);return`<div class=dpcol><h5>${k==='Gold'?'Multicolour':k==='Other'?'Colourless / land':DCNAME[k]} (${l.length})</h5>${l.map(drMini).join('')}</div>`}).join('')}</div>`:''}</div>`;
-  $('#dptog').onclick=()=>{DR.poolOpen=!DR.poolOpen;drPoolBar()};el.querySelectorAll('.pk').forEach(x=>x.onclick=()=>drShow(DR.cards.find(c=>c.id==x.dataset.id)))}
+  $('#dptog').onclick=()=>{DR.poolOpen=!DR.poolOpen;drPoolBar()}}
 function drPick(uid){if(!DR.revealed)return;const P=DR.hands.length,h=DR.hands[0],i=h.findIndex(c=>c.uid==uid);if(i<0)return;drClear();const card=h.splice(i,1)[0];DR.me.picks.push(card);
   for(let s=1;s<P;s++){const hand=DR.hands[s],bi=drBotChoose(DR.bots[s-1],hand),bc=hand.splice(bi,1)[0];if(bc)drBotTake(DR.bots[s-1],bc)}
   const dir=DR.round%2===0?1:-1,nh=new Array(P);for(let s=0;s<P;s++)nh[(s+dir+P)%P]=DR.hands[s];DR.hands=nh;DR.pick++;DR.sel=null;
@@ -224,11 +239,8 @@ function drPick(uid){if(!DR.revealed)return;const P=DR.hands.length,h=DR.hands[0
 function drOpenedBar(done){const el=$('#dopened');if(!el)return;
   if(done&&!DR.counted){DR.counted=true;DR.opened.push(...DR.hands[0]);drHead()}
   el.innerHTML=''}
-function drTab(){const t=DR.tabs,p=DR.me.picks;let h='';
-  if(DR.cfg.mode==='open'){return`<div class=dpcols>${['C','U','R','M'].reverse().map(r=>{const l=DR.opened.filter(c=>c.rar===r);return`<div class=dpcol><h5>${RANKN[r]} (${l.length})</h5>${l.map(drMini).join('')}</div>`}).join('')}</div>`}
-  if(t==='picks')return`<div class=dpcols>${['W','U','B','R','G','Gold','Other'].map(k=>{const l=p.filter(c=>k==='Gold'?c.colors.length>1:k==='Other'?(c.colors.length===0):(c.colors.length===1&&c.colors[0]===k)).sort((a,b)=>a.mv-b.mv);return`<div class=dpcol><h5>${k==='Gold'?'Multicolour':k==='Other'?'Colourless / land':DCNAME[k]} (${l.length})</h5>${l.map(drMini).join('')}</div>`}).join('')}</div>`;
-  if(t==='bots')return`<div class=dbots>${DR.bots.map(b=>{const d=drBuild(b.picks);return drDeckBox(b.name,d)}).join('')}</div>`;
-  const d=drBuild(p);return drDeckBox('Suggested deck for you',d,true)}
+function drTab(){if(DR.cfg.mode==='open'||DR.tabs!=='bots')return pbBuilder();
+  return`<div class=dbots>${DR.bots.map(b=>{const d=drBuild(b.picks);return drDeckBox(b.name,d)}).join('')}</div>`}
 function drDeckBox(title,d,mine){const cr=d.spells.filter(c=>c.creature).length,avg=(d.spells.reduce((a,c)=>a+c.mv,0)/Math.max(1,d.spells.length)).toFixed(2);
   const cv=[0,1,2,3,4,5,6].map(m=>d.spells.filter(c=>Math.min(6,c.mv)===m).length),mx=Math.max(1,...cv);
   const sorted=d.spells.slice().sort((a,b)=>a.mv-b.mv||a.name.localeCompare(b.name));
@@ -237,15 +249,85 @@ function drDeckBox(title,d,mine){const cr=d.spells.filter(c=>c.creature).length,
   <div class=dcurve>${cv.map((v,i)=>`<div><i style="height:${v/mx*60}px"></i>${i===6?'6+':i}</div>`).join('')}</div>
   <div class=${mine?'dpcols':''} style="${mine?'':'columns:1'}">${mine?[0,1,2].map(k=>`<div class=dpcol>${sorted.filter((_,i)=>i%3===k).map(drMini).join('')}</div>`).join(''):sorted.map(drMini).join('')}</div>
   ${mine?`<div class=drow><button class=dgo id=dcopy>Copy decklist</button></div>`:''}</div>`}
-function drResults(){drClear();DR.view='results';const open=DR.cfg.mode==='open';DR.tabs=open?'open':DR.tabs==='open'?'deck':DR.tabs;
+/* ---- pool / deck builder (pack openings and bot drafts) */
+const UNGL=__UNGL__,SUBT={W:'Plains',U:'Island',B:'Swamp',R:'Mountain',G:'Forest'};
+function drBasicCard(x){if(DR._bd!==D){DR._bd=D;DR._bown={}}
+  if(!(x in DR._bown)){const nm=BASIC[x].toLowerCase();DR._bown[x]=((D&&D.cards)||[]).find(c=>String(c.name||'').trim().toLowerCase()===nm)||null}
+  const own=DR._bown[x];
+  const o={id:'b'+x,name:BASIC[x],cost:'',type:own?String(own.type||'Basic Land — '+SUBT[x]):'Basic Land — '+SUBT[x],rules:own?String(own.rules||''):'{T}: Add {'+x+'}.',flavor:'',pt:'',loyalty:'',rar:'C',mv:0,colors:[],pips:{},text:'',creature:false,land:true,artifact:false,fix:[x],image:own?own.image||'':'',artist:own?own.artist||'':'',basic:x};
+  if(!own||(!o.image&&!drImgFor(o)))o.img=UNGL[x];return o}
+function drPbInit(){const picks=DR.cfg.mode==='open'?DR.opened:DR.me.picks;const pb=DR.pb={items:[],map:new Map(),seq:0};
+  const pr=DR.pbp||(DR.pbp={view:'names',sort:'color'});
+  const add=(c,z)=>{const it={uid:'p'+c.uid,c,zone:z};pb.items.push(it);pb.map.set(it.uid,it)};
+  if(DR.cfg.mode==='draft'){const d=drBuild(picks),main=new Set(d.spells.concat(d.nonb));picks.forEach(c=>add(c,main.has(c)?'main':'side'));COLS.split('').forEach(x=>{for(let i=0;i<(d.basics[x]||0);i++)drPbBasic(x)})}
+  else picks.forEach(c=>add(c,'side'))}
+function drPbBasic(x){const pb=DR.pb,it={uid:'b'+(++pb.seq),c:drBasicCard(x),zone:'main',basic:x};pb.items.push(it);pb.map.set(it.uid,it);return it}
+function drPbDrop(x){const pb=DR.pb;for(let i=pb.items.length-1;i>=0;i--)if(pb.items[i].basic===x){pb.map.delete(pb.items[i].uid);pb.items.splice(i,1);return true}return false}
+function drPbMove(uid,z){const pb=DR.pb,it=pb.map.get(uid);if(!it||it.zone===z)return false;
+  if(it.basic){if(z==='side'){pb.map.delete(uid);pb.items.splice(pb.items.indexOf(it),1);return true}return false}
+  it.zone=z;return true}
+const PB_GROUPS={
+  color:{keys:['W','U','B','R','G','Gold','Colourless','Land','bW','bU','bB','bR','bG'],lab:{W:'White',U:'Blue',B:'Black',R:'Red',G:'Green',Gold:'Multicolour',Colourless:'Colourless',Land:'Lands',bW:'Plains',bU:'Island',bB:'Swamp',bR:'Mountain',bG:'Forest'},of:c=>c.basic?'b'+c.basic:c.land?'Land':c.colors.length>1?'Gold':c.colors.length===1?c.colors[0]:'Colourless'},
+  mv:{keys:['0','1','2','3','4','5','6'],lab:{0:'0',1:'1',2:'2',3:'3',4:'4',5:'5','6':'6+'},of:c=>String(Math.min(6,c.mv||0))},
+  type:{keys:['Creature','Planeswalker','Instant','Sorcery','Enchantment','Artifact','Land','Other'],lab:{},of:c=>{const t=String(c.type||'');return c.land||/\bland\b/i.test(t)?'Land':/\bcreature\b/i.test(t)?'Creature':/planeswalker/i.test(t)?'Planeswalker':/\binstant\b/i.test(t)?'Instant':/\bsorcery\b/i.test(t)?'Sorcery':/\benchantment\b/i.test(t)?'Enchantment':/\bartifact\b/i.test(t)?'Artifact':'Other'}},
+  rarity:{keys:['M','R','U','C','Basic'],lab:{M:'Mythic rare',R:'Rare',U:'Uncommon',C:'Common',Basic:'Basic land'},of:c=>c.basic?'Basic':c.rar}};
+function pbCol(it){const c=it.c;return c.basic?'cL':drFrame(c)}
+function pbPaintZone(z){const pb=DR.pb,pr=DR.pbp,G=PB_GROUPS[pr.sort],list=pb.items.filter(i=>i.zone===z),el=$('#pz'+z);if(!el)return;
+  const by={};list.forEach(i=>{const k=G.of(i.c);(by[k]=by[k]||[]).push(i)});
+  const cols=G.keys.filter(k=>by[k]).map(k=>{const l=by[k].sort((a,b)=>(a.c.mv||0)-(b.c.mv||0)||a.c.name.localeCompare(b.c.name));
+    const lab=(G.lab[k]||k),h=`<h5>${esc(lab)} (${l.length})</h5>`;
+    return pr.view==='stack'?`<div class=pbcol>${h}<div class=stack>${l.map(i=>`<div class=sk draggable=true data-uid="${i.uid}">${drFace({...i.c,uid:i.uid},true)}</div>`).join('')}</div></div>`
+      :`<div class=pbcol>${h}${l.map(i=>`<div class="pk ${pbCol(i)}" draggable=true data-uid="${i.uid}" data-id="${i.c.id}"><span>${esc(i.c.name)}</span><span class=mcost>${symCost(i.c.cost)}</span></div>`).join('')}</div>`}).join('');
+  el.className='pbb'+(pr.view==='stack'?' stk':'');el.style.setProperty('--sw','clamp(104px,10.5vw,150px)');
+  el.innerHTML=cols||`<div class=pbempty>${z==='main'?'Drag cards here, or double-click a card in the sideboard.':'Nothing in the sideboard.'}</div>`;
+  const n=list.length,lands=list.filter(i=>i.c.land).length;const ct=$('#pc'+z);if(ct)ct.textContent=z==='main'?`${n} cards · ${n-lands} spells · ${lands} lands`:`${n} cards`}
+function pbPaint(){pbPaintZone('main');pbPaintZone('side');
+  COLS.split('').forEach(x=>{const e=$('#pbn'+x);if(e)e.textContent=DR.pb.items.filter(i=>i.basic===x).length});
+  document.querySelectorAll('#pbview button').forEach(b=>b.classList.toggle('on',b.dataset.v===DR.pbp.view));
+  document.querySelectorAll('#pbsort button').forEach(b=>b.classList.toggle('on',b.dataset.s===DR.pbp.sort))}
+function pbList(){const m={},sm={};DR.pb.items.forEach(i=>{const t=i.zone==='main'?m:sm;t[i.c.name]=(t[i.c.name]||0)+1});
+  const f=o=>Object.entries(o).sort((a,b)=>a[0].localeCompare(b[0])).map(([n,k])=>k+' '+n).join('\n');return f(m)+(Object.keys(sm).length?'\n\nSideboard\n'+f(sm):'')}
+function pbBuilder(){return`<div class=pb><div class=pbbar>
+  <span class=pbseg id=pbview>View <button data-v=names>Names</button><button data-v=stack>Stacked</button></span>
+  <span class=pbseg id=pbsort>Sort <button data-s=color>Colour</button><button data-s=mv>Mana value</button><button data-s=type>Type</button><button data-s=rarity>Rarity</button></span>
+  <span class=pbbasics>Basics ${COLS.split('').map(x=>`<span class=bb><button data-b=${x} data-d=-1 aria-label="Remove ${BASIC[x]}">−</button>${S('{'+x+'}')}<b id=pbn${x}>0</b><button data-b=${x} data-d=1 aria-label="Add ${BASIC[x]}">+</button></span>`).join('')}</span>
+  <span class=pbseg><button class=pbbtn id=pbauto>Auto-build</button><button class=pbbtn id=pbclear>Clear deck</button><button class=pbbtn id=dcopy>Copy decklist</button></span></div>
+  <div class=pbz data-z=main><h4>Main deck <span id=pcmain></span></h4><div id=pzmain></div></div>
+  <div class=pbz data-z=side><h4>Sideboard <span id=pcside></span></h4><div id=pzside></div></div>
+  <div class=mut style="font-size:12.5px">Drag cards between the zones, or double-click one to send it across. Hover a card to see it.</div></div>`}
+function pbBind(){const root=$('#dtab');if(!root||!root.querySelector('.pb'))return;const pb=DR.pb,pr=DR.pbp;let drag=null;
+  root.querySelector('#pbview').onclick=e=>{const b=e.target.closest('button');if(!b)return;pr.view=b.dataset.v;pbPaint()};
+  root.querySelector('#pbsort').onclick=e=>{const b=e.target.closest('button');if(!b)return;pr.sort=b.dataset.s;pbPaint()};
+  root.querySelector('.pbbasics').onclick=e=>{const b=e.target.closest('button[data-b]');if(!b)return;const x=b.dataset.b;if(+b.dataset.d>0)drPbBasic(x);else if(!drPbDrop(x))return;pbPaint()};
+  root.querySelector('#pbauto').onclick=()=>{const picks=pb.items.filter(i=>!i.basic).map(i=>i.c),d=drBuild(picks),main=new Set(d.spells.concat(d.nonb));
+    pb.items=pb.items.filter(i=>{if(i.basic){pb.map.delete(i.uid);return false}return true});pb.items.forEach(i=>i.zone=main.has(i.c)?'main':'side');COLS.split('').forEach(x=>{for(let i=0;i<(d.basics[x]||0);i++)drPbBasic(x)});pbPaint()};
+  root.querySelector('#pbclear').onclick=()=>{pb.items=pb.items.filter(i=>{if(i.basic){pb.map.delete(i.uid);return false}return true});pb.items.forEach(i=>i.zone='side');pbPaint()};
+  root.querySelector('#dcopy').onclick=async()=>{const t=pbList();try{await navigator.clipboard.writeText(t);drToast('Decklist copied')}catch(_){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');drToast('Decklist copied')}catch(e){drToast('Could not copy')}a.remove()}};
+  const item=e=>{const el=e.target.closest&&e.target.closest('.pk[data-uid],.sk[data-uid]');return el&&root.contains(el)?el:null};
+  root.addEventListener('dblclick',e=>{const el=item(e);if(!el)return;const it=pb.map.get(el.dataset.uid);if(!it)return;drHovHide();drPbMove(it.uid,it.zone==='main'?'side':'main');pbPaint()});
+  root.addEventListener('dragstart',e=>{const el=item(e);if(!el){e.preventDefault();return}drag=el.dataset.uid;drHovHide();el.classList.add('dragging');try{e.dataTransfer.setData('text/plain',drag);e.dataTransfer.effectAllowed='move'}catch(_){}});
+  root.addEventListener('dragend',()=>{drag=null;root.querySelectorAll('.dragging,.over').forEach(x=>x.classList.remove('dragging','over'))});
+  root.addEventListener('dragover',e=>{const z=e.target.closest&&e.target.closest('.pbz');if(!z||!drag)return;e.preventDefault();root.querySelectorAll('.pbz.over').forEach(x=>{if(x!==z)x.classList.remove('over')});z.classList.add('over')});
+  root.addEventListener('dragleave',e=>{const z=e.target.closest&&e.target.closest('.pbz');if(z&&!z.contains(e.relatedTarget))z.classList.remove('over')});
+  root.addEventListener('drop',e=>{const z=e.target.closest&&e.target.closest('.pbz');if(!z||!drag)return;e.preventDefault();z.classList.remove('over');const u=drag;drag=null;if(drPbMove(u,z.dataset.z))pbPaint();else root.querySelectorAll('.dragging').forEach(x=>x.classList.remove('dragging'))});
+  pbPaint()}
+/* hover preview of a card (names and stacked views, bot decks, pick pool) */
+function drLookup(el){const u=el.dataset.uid;if(u&&DR.pb&&DR.pb.map.has(u))return DR.pb.map.get(u).c;return (DR.cards||[]).find(c=>c.id==el.dataset.id)||null}
+(function(){const h=document.createElement('div');h.className='dhov';h.hidden=true;document.body.appendChild(h);let cur=null;
+  const find=t=>t&&t.closest?t.closest('#draftpanel .pk,#draftpanel .sk'):null;
+  const pos=ev=>{let x=ev.clientX+20;if(x+300>innerWidth)x=ev.clientX-300;const hh=h.offsetHeight||392;let y=Math.min(Math.max(8,ev.clientY-hh/2),innerHeight-hh-8);h.style.left=x+'px';h.style.top=y+'px'};
+  window.drHovHide=()=>{cur=null;h.hidden=true};
+  document.addEventListener('mouseover',ev=>{const e=find(ev.target);if(!e||e===cur)return;const c=drLookup(e);if(!c){drHovHide();return}cur=e;h.innerHTML=drFace({...c,uid:''},true);h.hidden=false;drFit(h);pos(ev)});
+  document.addEventListener('mousemove',ev=>{if(cur&&!h.hidden)pos(ev)});
+  document.addEventListener('mouseout',ev=>{const e=find(ev.target);if(e&&e===cur&&!(ev.relatedTarget&&e.contains(ev.relatedTarget)))drHovHide()});
+  document.addEventListener('scroll',()=>drHovHide(),true)})();
+function drResults(){drClear();DR.view='results';drPbInit();const open=DR.cfg.mode==='open';DR.tabs=open?'open':DR.tabs==='open'?'deck':DR.tabs;
   const render=()=>{$('#draftpanel').innerHTML=`<div class="glass dset"><div class=dtop><h2>${open?'Your pool':'Draft complete'}</h2><button class="dgo dsmall" id=dagain>${open?'Open more packs':'Draft again'}</button><button class="dgo dsmall" id=dback style="background:transparent">Back to setup</button></div><span class=mut>${open?DR.opened.length+' cards from '+DR.cfg.packs+' packs.':DR.me.picks.length+' cards picked.'}</span>
-    ${open?'':`<div class=dtabs><button data-t=deck class="${DR.tabs==='deck'?'on':''}">Your deck</button><button data-t=picks class="${DR.tabs==='picks'?'on':''}">Your picks</button><button data-t=bots class="${DR.tabs==='bots'?'on':''}">Bot decks</button></div>`}
+    ${open?'':`<div class=dtabs><button data-t=deck class="${DR.tabs!=='bots'?'on':''}">Your deck</button><button data-t=bots class="${DR.tabs==='bots'?'on':''}">Bot decks</button></div>`}
     <div id=dtab>${drTab()}</div>
 </div>`;
     $('#draftpanel').querySelectorAll('.dtabs button').forEach(b=>b.onclick=()=>{DR.tabs=b.dataset.t;render()});
-    $('#draftpanel').querySelectorAll('.pk').forEach(x=>x.onclick=()=>drShow(DR.cards.find(c=>c.id==x.dataset.id)));
-    $('#dagain').onclick=drStart;$('#dback').onclick=drSetup;
-    const cp=$('#dcopy');if(cp)cp.onclick=async()=>{const t=drList(drBuild(DR.me.picks));try{await navigator.clipboard.writeText(t);drToast('Decklist copied')}catch(_){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');drToast('Decklist copied')}catch(e){drToast('Could not copy')}a.remove()}}};
+    $('#dagain').onclick=drStart;$('#dback').onclick=drSetup;pbBind()};
   render()}
 /* ---- real card images, drawn by the person's own Magic Set Editor */
 function drSrvSync(r){DR.render=r;const k=r.key||'';for(const [fk,u] of [...DR.imgs])if(u.startsWith('/api/render/img'))DR.imgs.delete(fk);
@@ -281,6 +363,8 @@ addEventListener('resize',()=>{if(DR.on)drFit()});
 
 
 
+import json as _json
 from .back_data import GOLD_LOGO_B64 as _GOLD
+from .basics_data import UNGLUED as _UNGL
 
-JS = JS.replace("__GOLD__", _GOLD)
+JS = JS.replace("__GOLD__", _GOLD).replace("__UNGL__", _json.dumps(_UNGL))
