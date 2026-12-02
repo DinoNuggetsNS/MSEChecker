@@ -54,7 +54,7 @@ CSS = r"""
 .drender{margin:.8rem 0;padding:.8rem 1rem;border-radius:12px;background:var(--inset);border:1px solid var(--bd)}.drender h4{margin:0 0 .25rem;font-size:14px}
 .drender input[type=text]{width:min(520px,100%);padding:.35rem .6rem;border-radius:8px;border:1px solid var(--bd2);background:var(--glass);color:var(--fg);font:inherit;font-size:13px}
 .dprog{height:8px;border-radius:99px;background:var(--glass);overflow:hidden;margin:.45rem 0}.dprog i{display:block;height:100%;background:var(--c);transition:width .4s}
-.dsmall{padding:.3rem .9rem;font-size:13px}
+.dtop{display:flex;align-items:center;gap:.7rem;flex-wrap:wrap}.dtop h2{margin:0 .4rem 0 0}.dsmall{padding:.3rem .9rem;font-size:13px}
 .dpickbar{position:sticky;bottom:12px;z-index:20;display:flex;justify-content:center;pointer-events:none}.dpickbar button{pointer-events:auto}
 """
 
@@ -220,7 +220,7 @@ function drPick(uid){if(!DR.revealed)return;const P=DR.hands.length,h=DR.hands[0
   const dir=DR.round%2===0?1:-1,nh=new Array(P);for(let s=0;s<P;s++)nh[(s+dir+P)%P]=DR.hands[s];DR.hands=nh;DR.pick++;DR.sel=null;
   if(DR.hands[0].length===0){DR.round++;if(DR.round>=DR.cfg.packs)return drResults();return dealRound()}
   if(DR.hands[0].length===1){const last=DR.hands[0][0];drToast('Last card: '+last.name);return drPick(last.uid)}
-  drPickView()}
+  DR.reveal=false;drPickView()}
 function drOpenedBar(done){const el=$('#dopened');if(!el)return;
   if(done&&!DR.counted){DR.counted=true;DR.opened.push(...DR.hands[0]);drHead()}
   el.innerHTML=''}
@@ -238,8 +238,7 @@ function drDeckBox(title,d,mine){const cr=d.spells.filter(c=>c.creature).length,
   <div class=${mine?'dpcols':''} style="${mine?'':'columns:1'}">${mine?[0,1,2].map(k=>`<div class=dpcol>${sorted.filter((_,i)=>i%3===k).map(drMini).join('')}</div>`).join(''):sorted.map(drMini).join('')}</div>
   ${mine?`<div class=drow><button class=dgo id=dcopy>Copy decklist</button></div>`:''}</div>`}
 function drResults(){drClear();DR.view='results';const open=DR.cfg.mode==='open';DR.tabs=open?'open':DR.tabs==='open'?'deck':DR.tabs;
-  const render=()=>{$('#draftpanel').innerHTML=`<div class="glass dset"><h2>${open?'Everything you opened':'Draft complete'}</h2><span class=mut>${open?DR.opened.length+' cards from '+DR.cfg.packs+' packs.':DR.me.picks.length+' cards picked.'}</span>
-    <div class=drow><button class=dgo id=dagain>${open?'Open more packs':'Draft again'}</button><button class=dgo id=dback style="background:transparent">Back to setup</button></div>
+  const render=()=>{$('#draftpanel').innerHTML=`<div class="glass dset"><div class=dtop><h2>${open?'Your pool':'Draft complete'}</h2><button class="dgo dsmall" id=dagain>${open?'Open more packs':'Draft again'}</button><button class="dgo dsmall" id=dback style="background:transparent">Back to setup</button></div><span class=mut>${open?DR.opened.length+' cards from '+DR.cfg.packs+' packs.':DR.me.picks.length+' cards picked.'}</span>
     ${open?'':`<div class=dtabs><button data-t=deck class="${DR.tabs==='deck'?'on':''}">Your deck</button><button data-t=picks class="${DR.tabs==='picks'?'on':''}">Your picks</button><button data-t=bots class="${DR.tabs==='bots'?'on':''}">Bot decks</button></div>`}
     <div id=dtab>${drTab()}</div>
 </div>`;
