@@ -16,8 +16,8 @@ CSS = r"""
 .dhead{display:flex;align-items:center;gap:1.8rem;flex-wrap:wrap;padding:.7rem 1rem;margin:.6rem 0;border-radius:14px;background:var(--glass);border:1px solid var(--bd);font-size:15px}
 .dhead .dt{font-weight:750;font-size:19px;letter-spacing:.02em}.dhead .dz{margin-left:auto;display:flex;gap:.5rem;align-items:center}.dhead .dz button{border:0;background:transparent;color:var(--fg);font-size:17px;cursor:pointer;padding:0 .2rem;box-shadow:none}
 .dhead input[type=range]{width:150px;accent-color:var(--c)}
-.dgrid{display:flex;flex-wrap:wrap;gap:16px;justify-content:center;perspective:1400px;padding:1rem 0 1.5rem;min-height:300px}
-.mcw{width:var(--cw,210px);aspect-ratio:5/7;position:relative;transform-style:preserve-3d;cursor:pointer;transition:transform .15s}
+.dgrid{display:flex;flex-wrap:wrap;gap:16px;justify-content:center;align-items:flex-start;align-content:flex-start;perspective:1400px;padding:1rem 0 1.5rem;min-height:300px}
+.mcw{width:var(--cw,210px);height:auto;flex:none;aspect-ratio:5/7;position:relative;transform-style:preserve-3d;cursor:pointer;transition:transform .15s}
 .mcw:hover{transform:translateY(-6px)}.mcw.sel{transform:translateY(-10px)}
 .mcw.sel::before{content:'';position:absolute;inset:-5px;border-radius:5.4%/3.9%;box-shadow:0 0 0 3px var(--c),0 0 22px 4px color-mix(in srgb,var(--c) 70%,transparent);pointer-events:none}
 .flipper{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .62s cubic-bezier(.25,.85,.3,1.12)}.flipper.up{transform:rotateY(180deg)}
