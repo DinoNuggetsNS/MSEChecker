@@ -255,7 +255,6 @@ mark{background:var(--mark);color:inherit;border-radius:2px;padding:0;margin:0}d
 :root[data-theme=light] .combobtn{--c:#a9783a;border-color:rgba(20,20,30,.2);background:linear-gradient(180deg,rgba(255,255,255,.8),rgba(255,255,255,.35));box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 1px 6px rgba(60,30,30,.1)}
 .combobtn::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--c);margin-right:.45rem;box-shadow:0 0 6px color-mix(in srgb,var(--c) 70%,transparent)}
 .combobtn:hover{border-color:var(--c);background:linear-gradient(180deg,rgba(255,255,255,.24),rgba(255,255,255,.09));filter:none}.combobtn.on{border-color:var(--c);box-shadow:inset 0 0 0 1px var(--c),0 1px 6px rgba(0,0,0,.18)}
-.combobtn.lg{padding:.8rem 1.7rem;font-size:15px}.combobtn.lg::before{width:10px;height:10px}
 .cmb{--c:#c9a77c}:root[data-theme=light] .cmb{--c:#a9783a}
 .cmbtop{display:flex;gap:.7rem;align-items:center;flex-wrap:wrap}.cmbtop h2{margin:0;font-size:1.35rem}
 .cmbdrop{display:block;margin:.9rem 0;padding:1.2rem;border:1.5px dashed color-mix(in srgb,var(--c) 60%,transparent);border-radius:16px;text-align:center;background:var(--glass2);cursor:pointer}
@@ -325,7 +324,6 @@ border-color:var(--c);background:color-mix(in srgb,var(--c) 20%,transparent);fil
         <label class="btn pri lg" for=file>Choose a file</label><input type=file id=file accept=".mse-set,.zip,.txt" hidden>
         <button class="btn ghost lg" id=showpaste type=button>Individual card</button>
         <button class="btn ghost lg" id=backres type=button hidden>Back to results</button>
-        <button class="btn ghost lg combobtn" id=combohero type=button title="Upload sets or a text list of cards and look for two-card combos">Combos</button>
       </div>
       <p class=hint>or drop a <b>.mse-set</b> file anywhere in this window</p>
       <div id=pastebox class="glass paste" hidden>
@@ -747,7 +745,7 @@ async function pollOracle(){
   }catch(_){}}
 pollOracle();
 $('#showpaste').onclick=()=>{const b=$('#pastebox');b.hidden=!b.hidden;if(!b.hidden)$('#ctext').focus()};
-$('#combos').onclick=()=>cbMode?hideCombos():showCombos();$('#combohero').onclick=showCombos;
+$('#combos').onclick=()=>cbMode?hideCombos():showCombos();
 $('#backres').onclick=showDash;$('#home').onclick=e=>{e.preventDefault();showHero()};
 /* single-card form: live symbol preview */
 (function(){
