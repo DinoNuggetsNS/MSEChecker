@@ -55,7 +55,7 @@ CSS = r"""
 .pbseg button.on{border-color:var(--c);background:color-mix(in srgb,var(--c) 26%,transparent);font-weight:650}
 .pbbasics{display:inline-flex;gap:.45rem;align-items:center;font-size:12.5px;color:var(--mut);flex-wrap:wrap}
 .bb{display:inline-flex;align-items:center;gap:.2rem;padding:.1rem .3rem;border-radius:99px;background:var(--inset);border:1px solid var(--bd)}
-.bb button{width:22px;height:22px;padding:0;border-radius:50%;border:0;background:transparent;color:var(--fg);cursor:pointer;font-size:15px;line-height:1;box-shadow:none}.bb button:hover{background:var(--glass)}.bb b{min-width:1.2em;text-align:center;font-size:13px;color:var(--fg)}
+.bb button{position:relative;width:22px;height:22px;padding:0;border-radius:50%;border:0;background:transparent;color:var(--fg);cursor:pointer;font-size:0;line-height:0;box-shadow:none}.bb button::before,.bb button[data-d="1"]::after{content:'';position:absolute;left:50%;top:50%;background:currentColor;border-radius:1px;transform:translate(-50%,-50%)}.bb button::before{width:10px;height:2px}.bb button[data-d="1"]::after{width:2px;height:10px}.bb button:hover{background:var(--glass)}.bb b{min-width:1.2em;text-align:center;font-size:13px;color:var(--fg)}
 .pbz{border-radius:14px;border:1px dashed var(--bd2);padding:.6rem .8rem;margin:.6rem 0;min-height:96px;transition:background .12s,border-color .12s}.pbz.over{border-color:var(--c);background:color-mix(in srgb,var(--c) 10%,transparent)}
 .pbz h4{margin:0 0 .4rem;font-size:14px}.pbz h4 span{font-weight:400;color:var(--mut);font-size:12.5px}
 .pbb{display:flex;gap:.8rem;flex-wrap:wrap;align-items:flex-start;min-height:40px}.pbcol{min-width:170px;flex:1}.pbb.stk .pbcol{flex:none;min-width:0;width:var(--sw)}
