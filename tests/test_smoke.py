@@ -70,3 +70,10 @@ class DraftData(unittest.TestCase):
         from msecheck import web_ui
         self.assertIn("function drStart", web_ui.PAGE)
         self.assertIn('id=draftbtn', web_ui.PAGE)
+
+
+class Render(unittest.TestCase):
+    def test_image_path_is_safe(self):
+        from msecheck import mse_render
+        self.assertEqual(mse_render.image_path("../../etc/passwd"), "")
+        self.assertEqual(mse_render.image_path(""), "")

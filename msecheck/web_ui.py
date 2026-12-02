@@ -5,7 +5,7 @@ from .state import HEARTBEAT, LOCK, ST
 from .scryfall_data import ORACLE, _strip_name, close_for_finding, find_close_oracle_matches, load_oracle
 from .analysis import analyze, load_text, load_upload
 from .reports import export
-from . import shortcut, symbols_data, draft_ui
+from . import shortcut, symbols_data, draft_ui, mse_render
 from .mana_data import ICONS as _MANA_B64
 import base64
 _SYMBOLS_PNG = base64.b64decode("".join(symbols_data.PNG_B64))
@@ -924,6 +924,19 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header("Cache-Control", "max-age=86400")
             self.end_headers()
             return self.wfile.write(data)
+        if u.path == "/api/render/status":
+            return self.js(mse_render.status())
+        if u.path == "/api/render/img":
+            fp = mse_render.image_path(urllib.parse.parse_qs(u.query).get("f", [""])[0])
+            if not fp:
+                return self.send_error(404)
+            data = open(fp, "rb").read()
+            self.send_response(200)
+            self.send_header("Content-Type", "image/png" if fp.lower().endswith(".png") else "image/jpeg")
+            self.send_header("Content-Length", str(len(data)))
+            self.send_header("Cache-Control", "max-age=600")
+            self.end_headers()
+            return self.wfile.write(data)
         if u.path == "/art":
             return self.art(urllib.parse.parse_qs(u.query).get("n", [""])[0])
         if u.path == "/sets.json":
@@ -994,6 +1007,11 @@ class Handler(BaseHTTPRequestHandler):
                     name = urllib.parse.parse_qs(u.query).get("name", ["set.mse-set"])[0]
                     load_upload(name, raw)
                     return self.js(analyze())
+                if u.path == "/api/render/start":
+                    body = json.loads(raw or b"{}")
+                    if body.get("exe"):
+                        mse_render.save_exe(body["exe"])
+                    return self.js(mse_render.start(force=bool(body.get("force"))))
                 if u.path == "/api/oracle":
                     n = load_oracle(raw)
                     return self.js({"oracle": n, "result": analyze() if ST["kind"] else None})

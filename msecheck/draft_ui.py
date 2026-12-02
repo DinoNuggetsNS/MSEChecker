@@ -2,10 +2,10 @@
 Everything runs in the page; the cards come from the set that is open. The pieces below are spliced into web_ui.PAGE."""
 
 CSS = r"""
-.glassbtn{--c:#a78bfa;display:inline-flex;align-items:center;padding:.3rem .8rem;border-radius:99px;font-size:12.5px;font-weight:650;color:var(--fg);border:1px solid rgba(255,255,255,.28);background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.05));backdrop-filter:blur(10px) saturate(1.4);-webkit-backdrop-filter:blur(10px) saturate(1.4);box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 1px 6px rgba(0,0,0,.18)}
-:root[data-theme=light] .glassbtn{--c:#7c5ad8;border-color:rgba(20,20,30,.2);background:linear-gradient(180deg,rgba(255,255,255,.8),rgba(255,255,255,.35));box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 1px 6px rgba(60,30,30,.1)}
-.glassbtn::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--c);margin-right:.45rem;box-shadow:0 0 6px color-mix(in srgb,var(--c) 70%,transparent)}
-.glassbtn:hover{border-color:var(--c);background:linear-gradient(180deg,rgba(255,255,255,.24),rgba(255,255,255,.09));filter:none}.glassbtn.on{border-color:var(--c);box-shadow:inset 0 0 0 1px var(--c),0 1px 6px rgba(0,0,0,.18)}
+.glassbtn{--c:#a78bfa;display:inline-flex;align-items:center;padding:.3rem .8rem;border-radius:99px;font-size:12.5px;font-weight:650;color:var(--c);border:1px solid color-mix(in srgb,var(--c) 58%,transparent);background:color-mix(in srgb,var(--c) 13%,transparent);box-shadow:none;backdrop-filter:none}
+:root[data-theme=light] .glassbtn{--c:#6d46c9}
+.glassbtn::before{content:'';width:8px;height:8px;border-radius:50%;background:currentColor;opacity:.9;margin-right:.45rem}
+.glassbtn:hover{border-color:var(--c);background:color-mix(in srgb,var(--c) 20%,transparent);filter:none}.glassbtn:focus,.glassbtn:focus-visible{outline:none}.glassbtn.on{color:var(--fg);border-color:var(--c);background:color-mix(in srgb,var(--c) 26%,transparent)}
 #draftpanel{--c:#a78bfa}:root[data-theme=light] #draftpanel{--c:#7c5ad8}
 .dset{padding:1.3rem 1.4rem;margin:.9rem 0}.dset h2{margin:0 0 .2rem;font-size:1.4rem}
 .drow{display:flex;gap:.8rem;flex-wrap:wrap;align-items:center;margin:.8rem 0}.drow label{display:inline-flex;gap:.45rem;align-items:center;font-size:13.5px}
@@ -22,24 +22,24 @@ CSS = r"""
 .mcw.sel::before{content:'';position:absolute;inset:-5px;border-radius:5.4%/3.9%;box-shadow:0 0 0 3px var(--c),0 0 22px 4px color-mix(in srgb,var(--c) 70%,transparent);pointer-events:none}
 .flipper{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .62s cubic-bezier(.25,.85,.3,1.12)}.flipper.up{transform:rotateY(180deg)}
 .fc{position:absolute;inset:0;border-radius:5.4%/3.9%;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;container-type:inline-size;box-shadow:0 6px 20px rgba(0,0,0,.45)}
-.fc.fr{transform:rotateY(180deg);background:#111;color:#161310}.fc.bk{background:var(--back) center/100% 100% no-repeat,#1d1740}
+.fc.fr{transform:rotateY(180deg);background:#0b0b0b;color:#161310}.fc.bk{background:var(--back) center/100% 100% no-repeat,#1d1740}
 .dealin{animation:dealin .45s cubic-bezier(.2,.9,.3,1) backwards}@keyframes dealin{from{opacity:0;transform:translateY(-40px) scale(.88)}to{opacity:1;transform:none}}
 .mcw.glowR::after,.mcw.glowM::after{content:'';position:absolute;inset:-4px;border-radius:5.4%/3.9%;pointer-events:none;opacity:0;animation:glow 1.5s ease .25s}
 .mcw.glowR::after{box-shadow:0 0 38px 10px #e8c24a}.mcw.glowM::after{box-shadow:0 0 44px 14px #ee7a30}@keyframes glow{0%{opacity:0}30%{opacity:1}100%{opacity:0}}
-.mf{position:absolute;inset:2.4cqw;border-radius:3.4cqw;background:var(--f1);overflow:hidden;border:.7cqw solid #0d0d0d}
+.mf{position:absolute;inset:3.4cqw;border-radius:3.6cqw;font-family:"Palatino Linotype","Book Antiqua",Palatino,Georgia,serif;background:var(--f1);overflow:hidden;border:.7cqw solid #0d0d0d}
 .mn,.mt{position:absolute;left:3.2cqw;right:3.2cqw;display:flex;align-items:center;gap:1.5cqw;padding:0 2.2cqw;border-radius:2.4cqw;background:linear-gradient(180deg,var(--f2),color-mix(in srgb,var(--f2) 82%,#000));border:.5cqw solid rgba(0,0,0,.55);box-shadow:0 .6cqw 0 rgba(255,255,255,.25) inset}
-.mn{top:3cqw;height:8.2cqw;font-weight:800;font-size:6cqw;justify-content:space-between}.mn b{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-weight:800}
+.mn{top:2.9cqw;height:8.4cqw;font-weight:800;font-size:6cqw;justify-content:space-between}.mn b{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-weight:800}
 .mn .mcost{display:inline-flex;gap:.3cqw;flex:none}.mn .mcost img{height:5.6cqw!important;width:5.6cqw!important}
-.ma{position:absolute;left:4.2cqw;right:4.2cqw;top:12.6cqw;height:50cqw;border:.7cqw solid rgba(0,0,0,.75);background:linear-gradient(145deg,var(--f1),color-mix(in srgb,var(--f1) 45%,#000));overflow:hidden}
+.ma{position:absolute;left:4.2cqw;right:4.2cqw;top:12cqw;height:61.8cqw;border:.7cqw solid rgba(0,0,0,.75);background:linear-gradient(145deg,var(--f1),color-mix(in srgb,var(--f1) 45%,#000));overflow:hidden}
 .ma img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.ma .wm{position:absolute;inset:0;display:grid;place-items:center;font-size:30cqw;opacity:.16;font-weight:800;color:#fff}
-.mt{top:64.4cqw;height:7.4cqw;font-size:5.2cqw;font-weight:700;justify-content:space-between}.mt span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.mt{top:74.2cqw;height:7.6cqw;font-size:5.2cqw;font-weight:700;justify-content:space-between}.mt span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .rr{flex:none;width:3.6cqw;height:3.6cqw;border-radius:50%;background:#111;border:.5cqw solid #000}.rr.U{background:#c9d2d8}.rr.R{background:#e0b83a}.rr.M{background:#ee6b2a}
-.mx{position:absolute;left:4.4cqw;right:4.4cqw;top:73cqw;bottom:6.5cqw;background:var(--f3);border:.6cqw solid rgba(0,0,0,.6);padding:2cqw 2.4cqw;overflow:hidden;font-size:5.2cqw;line-height:1.18}
+.mx{position:absolute;left:4.4cqw;right:4.4cqw;top:83cqw;bottom:6.7cqw;background:var(--f3);border:.6cqw solid rgba(0,0,0,.6);padding:2cqw 2.4cqw;overflow:hidden;font-size:5.2cqw;line-height:1.18}
 .mx p{margin:0 0 1.3cqw}.mx i{font-style:italic}.mx .fl{border-top:.4cqw solid rgba(0,0,0,.25);margin-top:1.6cqw;padding-top:1.4cqw;font-style:italic;opacity:.85}
 .mx img.sym{height:1.05em!important}
-.mpt{position:absolute;right:5cqw;bottom:8.4cqw;min-width:15cqw;height:7.8cqw;display:grid;place-items:center;font-weight:800;font-size:5.4cqw;border-radius:2cqw;background:linear-gradient(180deg,var(--f2),color-mix(in srgb,var(--f2) 80%,#000));border:.6cqw solid rgba(0,0,0,.7)}
-.mfoot{position:absolute;left:5cqw;right:5cqw;bottom:2.6cqw;font-size:3.1cqw;color:#fff;opacity:.85;display:flex;justify-content:space-between;text-shadow:0 0 2px #000}
-.cW{--f1:#d9d0b4;--f2:#f3edd6;--f3:#f8f3e2}.cU{--f1:#4e86c4;--f2:#c5d9ec;--f3:#dce8f3}.cB{--f1:#3b3739;--f2:#c3b9b6;--f3:#d6cfcd}.cR{--f1:#c6563f;--f2:#ecc5b8;--f3:#f2dcd3}.cG{--f1:#528d56;--f2:#c6dcc2;--f3:#dbe8d8}.cGold{--f1:#c9a540;--f2:#ead98f;--f3:#f2e8bf}.cA{--f1:#8b949c;--f2:#d3d9de;--f3:#e4e8eb}.cL{--f1:#a48d69;--f2:#ddd1b8;--f3:#ebe3d0}.cC{--f1:#a2a2a2;--f2:#dcdcdc;--f3:#ececec}
+.mpt{position:absolute;right:4.2cqw;bottom:4.2cqw;min-width:16cqw;height:8cqw;display:grid;place-items:center;font-weight:800;font-size:5.4cqw;border-radius:2cqw;background:linear-gradient(180deg,var(--f2),color-mix(in srgb,var(--f2) 80%,#000));border:.6cqw solid rgba(0,0,0,.7)}
+.mfoot{position:absolute;left:5cqw;right:5cqw;bottom:1.2cqw;font-size:3cqw;color:#fff;opacity:.85;display:flex;justify-content:space-between;text-shadow:0 0 2px #000}
+.cW{--f1:#e8e1c9;--f2:#f6f2e3;--f3:#fbf8ee}.cU{--f1:#2f78b8;--f2:#b8d3ea;--f3:#dae8f4}.cB{--f1:#38353a;--f2:#b5aca8;--f3:#d5cfcb}.cR{--f1:#cc5a45;--f2:#f0bfb0;--f3:#f5dcd2}.cG{--f1:#2f8a57;--f2:#b9d5b0;--f3:#dbe9d5}.cGold{--f1:#c9a540;--f2:#ead98f;--f3:#f2e8bf}.cA{--f1:#8b949c;--f2:#d3d9de;--f3:#e4e8eb}.cL{--f1:#a48d69;--f2:#ddd1b8;--f3:#ebe3d0}.cC{--f1:#a2a2a2;--f2:#dcdcdc;--f3:#ececec}
 .dpool{margin:.6rem 0 2rem;border-radius:14px;background:var(--glass);border:1px solid var(--bd);padding:.6rem .9rem}.dpool>button{border:0;background:transparent;color:var(--fg);font-weight:650;cursor:pointer;font-size:14px;box-shadow:none;padding:0}
 .dpcols{display:flex;gap:.8rem;flex-wrap:wrap;margin-top:.6rem}.dpcol{min-width:140px;flex:1}.dpcol h5{margin:0 0 .3rem;font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.06em}
 .pk{display:flex;gap:.4rem;align-items:center;padding:.18rem .45rem;margin:.12rem 0;border-radius:7px;font-size:12.5px;cursor:pointer;background:var(--inset);border-left:4px solid var(--b,#999)}.pk:hover{background:var(--glass)}.pk .mcost{margin-left:auto}.pk .mcost img{height:.95em!important}
@@ -50,6 +50,11 @@ CSS = r"""
 .dbots{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:.8rem}.dbot{padding:.8rem 1rem}.dbot h4{margin:0 0 .2rem}
 .dmodal{position:fixed;inset:0;z-index:120;display:grid;place-items:center;background:rgba(0,0,0,.72);backdrop-filter:blur(6px)}.dmodal .mcw{--cw:min(360px,80vw);cursor:default}.dmodal .mcw:hover{transform:none}
 .dtoast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);z-index:130;padding:.5rem 1.1rem;border-radius:99px;background:var(--glass);border:1px solid var(--bd2);backdrop-filter:blur(10px);font-size:13px}
+.fc.ci{background:#000}.fc.ci img{width:100%;height:100%;display:block;object-fit:fill}
+.drender{margin:.8rem 0;padding:.8rem 1rem;border-radius:12px;background:var(--inset);border:1px solid var(--bd)}.drender h4{margin:0 0 .25rem;font-size:14px}
+.drender input[type=text]{width:min(520px,100%);padding:.35rem .6rem;border-radius:8px;border:1px solid var(--bd2);background:var(--glass);color:var(--fg);font:inherit;font-size:13px}
+.dprog{height:8px;border-radius:99px;background:var(--glass);overflow:hidden;margin:.45rem 0}.dprog i{display:block;height:100%;background:var(--c);transition:width .4s}
+.dsmall{padding:.3rem .9rem;font-size:13px}
 .dpickbar{position:sticky;bottom:12px;z-index:20;display:flex;justify-content:center;pointer-events:none}.dpickbar button{pointer-events:auto}
 """
 
@@ -57,7 +62,7 @@ HTML = r"""<section id=draftpanel hidden></section>"""
 
 JS = r"""
 /* ---------------------------------------------------------------- draft simulator */
-const DR={on:false,cfg:{mode:'draft',players:8,packs:3,size:15,flip:true,timer:0,cw:210},view:'setup',tabs:'deck'};
+const DR={on:false,cfg:{mode:'draft',players:8,packs:3,size:15,flip:true,timer:0,cw:210,auto:true},view:'setup',tabs:'deck',imgs:new Map(),render:{state:'idle',files:[]},rkey:''};
 const COLS='WUBRG',DPAIRS=['WU','WB','WR','WG','UB','UR','UG','BR','BG','RG'];
 const GUILD={WU:'Azorius',WB:'Orzhov',WR:'Boros',WG:'Selesnya',UB:'Dimir',UR:'Izzet',UG:'Simic',BR:'Rakdos',BG:'Golgari',RG:'Gruul'};
 const DCNAME={W:'White',U:'Blue',B:'Black',R:'Red',G:'Green'},CHEX={W:'#e6dcb8',U:'#4e86c4',B:'#6e6670',R:'#c6563f',G:'#528d56'};
@@ -66,6 +71,10 @@ const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i
 function drBack(){const s=`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 500 700'><defs><pattern id='p' width='28' height='28' patternUnits='userSpaceOnUse' patternTransform='rotate(45)'><rect width='28' height='28' fill='#1e1842'/><path d='M0 14h28M14 0v28' stroke='#2a2358' stroke-width='2'/></pattern><radialGradient id='g' cx='50%' cy='45%' r='60%'><stop offset='0' stop-color='#4a3a8c'/><stop offset='1' stop-color='#1a1438'/></radialGradient></defs><rect width='500' height='700' rx='34' fill='#0d0a1e'/><rect x='22' y='22' width='456' height='656' rx='20' fill='url(#p)' stroke='#c9a540' stroke-width='5'/><rect x='40' y='40' width='420' height='620' rx='12' fill='none' stroke='#c9a540' stroke-width='2' opacity='.7'/><ellipse cx='250' cy='350' rx='165' ry='250' fill='url(#g)' stroke='#c9a540' stroke-width='5'/><ellipse cx='250' cy='350' rx='140' ry='224' fill='none' stroke='#c9a540' stroke-width='1.5' opacity='.6'/><path d='M250 175 L330 350 L250 525 L170 350Z' fill='#0d0a1e' stroke='#c9a540' stroke-width='4'/><circle cx='250' cy='350' r='34' fill='#c9a540'/><circle cx='250' cy='350' r='20' fill='#1a1438'/><g stroke='#0d0a1e' stroke-width='3'><circle cx='250' cy='238' r='15' fill='#ece3c2'/><circle cx='318' cy='310' r='15' fill='#4e86c4'/><circle cx='292' cy='410' r='15' fill='#4b4650'/><circle cx='208' cy='410' r='15' fill='#c6563f'/><circle cx='182' cy='310' r='15' fill='#528d56'/></g><text x='250' y='92' font-family='Georgia,serif' font-size='34' fill='#c9a540' text-anchor='middle' letter-spacing='6'>DRAFT</text><text x='250' y='632' font-family='Georgia,serif' font-size='34' fill='#c9a540' text-anchor='middle' letter-spacing='6' transform='rotate(180 250 622)'>DRAFT</text></svg>`;
   document.documentElement.style.setProperty('--back',`url("data:image/svg+xml;utf8,${encodeURIComponent(s)}")`)}
 drBack();
+function drKey(s){return String(s||'').toLowerCase().replace(/\.[a-z0-9]{2,4}$/,'').replace(/[^\p{L}\p{N}]+/gu,'')}
+function drImgFor(c){const k=drKey(String(c.name||'').split('//')[0]);if(!k)return null;if(DR.imgs.has(k))return DR.imgs.get(k);
+  if(k.length>3)for(const [fk,u] of DR.imgs){if(fk.length>k.length&&fk.length<=k.length+4&&fk.startsWith(k)&&/^\d*$/.test(fk.slice(k.length)))return u}return null}
+function drMatched(){return DR.cards?DR.cards.filter(c=>drImgFor(c)).length:0}
 function drRar(r){r=String(r||'').toLowerCase();return /mythic/.test(r)?'M':/rare/.test(r)?'R':/uncommon/.test(r)?'U':/common/.test(r)?'C':''}
 function drCost(cost){cost=String(cost||'').split('//')[0];const toks=cost.indexOf('{')>=0?(cost.match(/\{[^{}]+\}/g)||[]).map(t=>t.slice(1,-1)):(cost.match(/\d+|[A-Za-z](?:\/[A-Za-z0-9])*/g)||[]);let mv=0;const cs=new Set(),pips={};
   for(const t of toks){const u=t.toUpperCase();if(/^\d+$/.test(u)){mv+=+u;continue}if(/^[XYZ]$/.test(u))continue;mv++;(u.match(/[WUBRG]/g)||[]).forEach(x=>{cs.add(x);pips[x]=(pips[x]||0)+1})}return{mv,colors:COLS.split('').filter(x=>cs.has(x)),pips}}
@@ -95,7 +104,8 @@ function drPool(){const raw=(D&&D.cards)||[];const any=raw.some(c=>drRar(c.rarit
       creature:/\bcreature\b/i.test(ty),land,artifact:/\bartifact\b/i.test(ty),fix};o.rate=drRate(o);out.push(o)});return out}
 function drFrame(c){if(c.colors.length>=2)return'cGold';if(c.colors.length===1)return'c'+c.colors[0];if(c.land)return'cL';if(c.artifact)return'cA';return'cC'}
 function drRules(t){return String(t||'').split('\n').map(l=>l.trim()).filter(Boolean).map(l=>`<p>${S(esc(l).replace(/\(([^()]*)\)/g,'<i>($1)</i>'))}</p>`).join('')}
-function drFace(c,up,extra){const nm=esc(c.name),fr=drFrame(c),fl=String(c.flavor||'').trim();
+function drFace(c,up,extra){const nm=esc(c.name),fr=drFrame(c),fl=String(c.flavor||'').trim(),im=drImgFor(c);
+  if(im)return `<div class="mcw ${extra||''}" data-uid="${c.uid||''}" data-id="${c.id}"><div class="flipper${up?' up':''}"><div class="fc bk"></div><div class="fc fr ci"><img src="${im}" alt="${nm}" draggable=false></div></div></div>`;
   return `<div class="mcw ${extra||''}" data-uid="${c.uid||''}" data-id="${c.id}"><div class="flipper${up?' up':''}"><div class="fc bk"></div><div class="fc fr"><div class="mf ${fr}"><div class="mn"><b>${nm}</b><span class=mcost>${symCost(c.cost)}</span></div>
   <div class=ma><div class=wm>${esc((c.type.match(/[A-Za-z]/)||[''])[0])}</div>${c.image?`<img loading=lazy src="/art?n=${encodeURIComponent(c.image)}" alt="" onerror="this.remove()">`:''}</div>
   <div class=mt><span>${esc(c.type)}</span><i class="rr ${c.rar}" title="${RANKN[c.rar]}"></i></div>
@@ -164,24 +174,28 @@ function drSetup(){drClear();DR.view='setup';const P=drPool(),n=r=>P.filter(c=>c
   ${st.mode==='draft'?`<label>Pick timer <select id=dtm><option value=0>Off</option>${[30,45,60,75,90].map(x=>`<option value=${x} ${x===st.timer?'selected':''}>${x}s</option>`).join('')}</select></label>`:''}</div>
   <p class=mut style="font-size:13px;margin:.2rem 0">Cards available: <b style="color:var(--fg)">${P.length}</b> (${n('C')} common · ${n('U')} uncommon · ${n('R')} rare · ${n('M')} mythic). Each pack has ${st.size>=5?1:0} rare or mythic (about 1 in 8 is a mythic if you have any), ${st.size>=8?3:1} uncommon and ${Math.max(0,st.size-(st.size>=8?3:1)-(st.size>=5?1:0))} common, with the commons spread across the colours.</p>
   ${st.mode==='draft'?`<div class=mut style="font-size:13px">Set archetypes bots can aim for (more gold cards = stronger):</div><div class=darch>${arch.map(a=>`<span>${a.p.split('').map(x=>`{${x}}`).join('')} ${GUILD[a.p]} · ${a.g} gold</span>`).join('').replace(/\{([WUBRG])\}/g,(m,x)=>S(m))}</div>`:''}
+  <div class=drender id=drender></div>
   <div class=drow><button class=dgo id=dgo ${P.length<4?'disabled':''}>${st.mode==='draft'?'Start draft':'Open packs'}</button>${P.length<4?'<span class=mut>This set needs a few more rated cards (common, uncommon, rare or mythic).</span>':''}</div></div>`;
   $('#dmode').querySelectorAll('button').forEach(b=>b.onclick=()=>{DR.cfg.mode=b.dataset.m;drSetup()});
   const bind=(id,k,f)=>{const e=$(id);if(e)e.onchange=()=>{DR.cfg[k]=f(e);drSetup()}};bind('#dpl','players',e=>+e.value);bind('#dpk','packs',e=>+e.value);bind('#dsz','size',e=>+e.value);bind('#dfl','flip',e=>e.checked);bind('#dtm','timer',e=>+e.value);
-  $('#dgo').onclick=drStart}
+  $('#dgo').onclick=drStart;drRenderBox()}
 function drArchStrengthFor(P){const m={};DPAIRS.forEach(p=>m[p]={p,g:0});P.forEach(c=>{if(c.colors.length===2){const k=COLS.split('').filter(x=>c.colors.includes(x)).join('');m[k].g++}});return DPAIRS.map(p=>m[p]).sort((a,b)=>b.g-a.g)}
 function drStart(){DR.cards=drPool();if(DR.cards.length<4)return;drPrepPools();DR.uid=0;DR.round=0;DR.me={picks:[]};DR.opened=[];
   if(DR.cfg.mode==='draft')drNewBots();dealRound()}
 function dealRound(){const P=DR.cfg.mode==='draft'?DR.cfg.players:1;DR.hands=Array.from({length:P},()=>drMakePack());DR.pick=0;DR.sel=null;DR.counted=false;DR.reveal=DR.cfg.flip;drPickView()}
-function drHeader(){const c=DR.cfg;if(c.mode==='open')return`<div class=dt>Booster pack #${DR.round+1} of ${c.packs}</div><div>${DR.revealed?'Click a card to look closer':'Opening…'}</div>`;
+function drHeader(){const c=DR.cfg;if(c.mode==='open'){const last=DR.round>=c.packs-1;return`<div class=dt>Booster pack #${DR.round+1} of ${c.packs}</div>${DR.revealed?`<button class=dgo id=dnext>${last?'Finish and see everything':'Open next pack'}</button>`:'<div>Opening…</div>'}<div class=mut style="font-size:13px">${DR.opened.length+(DR.counted?0:0)} cards opened so far</div>`}
   return`<div class=dt>Your Pack (${DR.hands[0].length})</div><div>Pack #${DR.round+1}, Pick #${DR.pick+1}</div>${c.timer?`<div id=dtime>⏱ ${DR.t}</div>`:''}<div>${DR.reveal&&!DR.revealed?'Opening…':'Pick a card'}</div>`}
+function drBindHead(){const b=$('#dnext');if(b)b.onclick=()=>{DR.counted=false;DR.round++;if(DR.round>=DR.cfg.packs)return drResults();dealRound()}}
 function drPickView(){drClear();DR.view='pick';const c=DR.cfg,hand=DR.hands[0],open=c.mode==='open';DR.revealed=!DR.reveal;DR.t=c.timer;
-  $('#draftpanel').innerHTML=`<div class=dhead id=dhead>${drHeader()}<div class=dz><button id=dzm aria-label="Smaller cards">🔍−</button><input type=range id=dzr min=120 max=340 value=${c.cw} aria-label="Card size"><button id=dzp aria-label="Larger cards">🔍+</button></div></div>
+  $('#draftpanel').innerHTML=`<div class=dhead id=dhead>${drHeader()}<div class=dz><button id=dzm aria-label="Smaller cards">🔍−</button><input type=range id=dzr min=90 max=340 value=${c.cw} aria-label="Card size"><button id=dzp aria-label="Larger cards">🔍+</button><button id=dzf class="dsmall dgo" title="Fit the whole pack on screen">Fit</button></div></div>
   <div class=dgrid id=dgrid style="--cw:${c.cw}px">${hand.map((k,i)=>drFace(k,!DR.reveal,DR.reveal?'dealin':'').replace('class="mcw','style="animation-delay:'+(i*35)+'ms" class="mcw')).join('')}</div>
   <div class=dpickbar><button class=dgo id=dpickb ${open?'hidden':'hidden'}>Pick</button></div>
-  ${open?'<div class=drow style="justify-content:center"><button class=dgo id=dnext hidden></button></div><div id=dopened></div>':'<div id=dpool></div>'}`;
-  drFit();const grid=$('#dgrid');
-  const size=v=>{DR.cfg.cw=v;grid.style.setProperty('--cw',v+'px');$('#dzr').value=v;drFit()};
-  $('#dzr').oninput=e=>size(+e.target.value);$('#dzm').onclick=()=>size(Math.max(120,DR.cfg.cw-20));$('#dzp').onclick=()=>size(Math.min(340,DR.cfg.cw+20));
+  ${open?'<div id=dopened></div>':'<div id=dpool></div>'}`;
+  drBindHead();const grid=$('#dgrid');
+  const size=(v,manual)=>{if(manual)DR.cfg.auto=false;DR.cfg.cw=v;grid.style.setProperty('--cw',v+'px');$('#dzr').value=v;drFit()};
+  const fitAll=()=>{let cw=Math.min(300,Math.max(90,DR.cfg.cw>=300?300:300));size(cw);let n=0;while(n++<40&&cw>90){const r=grid.getBoundingClientRect();if(r.bottom<=window.innerHeight-(DR.cfg.mode==='open'?24:120))break;cw=Math.max(90,Math.floor(cw*.96));size(cw)}DR.autoCw=cw};
+  if(DR.cfg.auto){if(DR.pick===0||!DR.autoCw||open)fitAll();else size(DR.autoCw)}else size(DR.cfg.cw);
+  $('#dzr').oninput=e=>size(+e.target.value,true);$('#dzm').onclick=()=>size(Math.max(90,DR.cfg.cw-20),true);$('#dzp').onclick=()=>size(Math.min(340,DR.cfg.cw+20),true);$('#dzf').onclick=()=>{DR.cfg.auto=true;fitAll()};
   grid.querySelectorAll('.mcw').forEach(el=>{el.onclick=()=>{if(!DR.revealed)return;const k=hand.find(x=>x.uid==el.dataset.uid);if(open){drShow(k);return}
     if(DR.sel===el.dataset.uid){drPick(+el.dataset.uid);return}DR.sel=el.dataset.uid;grid.querySelectorAll('.mcw').forEach(x=>x.classList.toggle('sel',x===el));const b=$('#dpickb');b.hidden=false;b.textContent='Pick '+k.name}});
   $('#dpickb').onclick=()=>DR.sel&&drPick(+DR.sel);
@@ -191,7 +205,7 @@ function drFlipAll(grid){const els=[...grid.querySelectorAll('.mcw')];const hand
   const order=els.map((e,i)=>({e,r:rk[hand[i].rar]})).sort((a,b)=>a.r-b.r||Math.random()-.5);let t=650;
   order.forEach(({e,r},i)=>{if(r>=2)t+=480;setTimeout(()=>{if(r===2)e.classList.add('glowR');if(r===3)e.classList.add('glowM');e.querySelector('.flipper').classList.add('up')},t);t+=r>=2?200:95});
   setTimeout(()=>{DR.revealed=true;if(DR.view==='pick'){drHead();if(DR.cfg.mode==='open')drOpenedBar(true);else drTimer()}},t+700)}
-function drHead(){const hh=$('#dhead');if(!hh)return;const dz=hh.querySelector('.dz');hh.innerHTML=drHeader();hh.appendChild(dz)}
+function drHead(){const hh=$('#dhead');if(!hh)return;const dz=hh.querySelector('.dz');hh.innerHTML=drHeader();hh.appendChild(dz);drBindHead()}
 function drTimer(){drClear();const c=DR.cfg;if(!c.timer||c.mode!=='draft')return;DR.t=c.timer;const e=$('#dtime');if(e)e.textContent='⏱ '+DR.t;
   DR.tm=setInterval(()=>{if(!DR.revealed)return;DR.t--;const e=$('#dtime');if(e)e.textContent='⏱ '+DR.t;if(DR.t<=0){drClear();const h=DR.hands[0];const b=h.slice().sort((a,b)=>b.rate-a.rate)[0];if(b){drToast('Time! Auto-picked '+b.name);drPick(b.uid)}}},1000)}
 function drPoolBar(){const el=$('#dpool');if(!el)return;const p=DR.me.picks;const open=DR.poolOpen;
@@ -206,10 +220,9 @@ function drPick(uid){if(!DR.revealed)return;const P=DR.hands.length,h=DR.hands[0
   if(DR.hands[0].length===0){DR.round++;if(DR.round>=DR.cfg.packs)return drResults();return dealRound()}
   if(DR.hands[0].length===1){const last=DR.hands[0][0];drToast('Last card: '+last.name);return drPick(last.uid)}
   drPickView()}
-function drOpenedBar(done){const el=$('#dopened'),b=$('#dnext');if(!el)return;const hand=DR.hands[0];
-  if(done&&!DR.counted){DR.counted=true;DR.opened.push(...hand)}
-  const lastPack=DR.round>=DR.cfg.packs-1;if(b&&DR.revealed){b.hidden=false;b.textContent=lastPack?'Finish and see everything':'Open next pack';b.onclick=()=>{DR.counted=false;DR.round++;if(DR.round>=DR.cfg.packs)return drResults();dealRound()}}
-  el.innerHTML=`<p class=mut style="text-align:center">${DR.opened.length} card${DR.opened.length===1?'':'s'} opened so far</p>`}
+function drOpenedBar(done){const el=$('#dopened');if(!el)return;
+  if(done&&!DR.counted){DR.counted=true;DR.opened.push(...DR.hands[0]);drHead()}
+  el.innerHTML=''}
 function drTab(){const t=DR.tabs,p=DR.me.picks;let h='';
   if(DR.cfg.mode==='open'){return`<div class=dpcols>${['C','U','R','M'].reverse().map(r=>{const l=DR.opened.filter(c=>c.rar===r);return`<div class=dpcol><h5>${RANKN[r]} (${l.length})</h5>${l.map(drMini).join('')}</div>`}).join('')}</div>`}
   if(t==='picks')return`<div class=dpcols>${['W','U','B','R','G','Gold','Other'].map(k=>{const l=p.filter(c=>k==='Gold'?c.colors.length>1:k==='Other'?(c.colors.length===0):(c.colors.length===1&&c.colors[0]===k)).sort((a,b)=>a.mv-b.mv);return`<div class=dpcol><h5>${k==='Gold'?'Multicolour':k==='Other'?'Colourless / land':DCNAME[k]} (${l.length})</h5>${l.map(drMini).join('')}</div>`}).join('')}</div>`;
@@ -233,10 +246,29 @@ function drResults(){drClear();DR.view='results';const open=DR.cfg.mode==='open'
     $('#dagain').onclick=drStart;$('#dback').onclick=drSetup;
     const cp=$('#dcopy');if(cp)cp.onclick=async()=>{const t=drList(drBuild(DR.me.picks));try{await navigator.clipboard.writeText(t);drToast('Decklist copied')}catch(_){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');drToast('Decklist copied')}catch(e){drToast('Could not copy')}a.remove()}}};
   render()}
+/* ---- real card images, drawn by the person's own Magic Set Editor */
+function drSrvSync(r){DR.render=r;const k=r.key||'';for(const [fk,u] of [...DR.imgs])if(u.startsWith('/api/render/img'))DR.imgs.delete(fk);
+  (r.files||[]).forEach(f=>DR.imgs.set(drKey(f),'/api/render/img?f='+encodeURIComponent(f)+'&k='+k))}
+async function drRenderPoll(){try{const r=await (await fetch('/api/render/status')).json();drSrvSync(r);drRenderBox();if(r.state!=='running'){clearInterval(DR.pollT);DR.pollT=null}}catch(e){}}
+async function drRenderStart(force,exe){let r;try{r=await (await fetch('/api/render/start',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({force:!!force,exe:exe||''})})).json()}catch(e){return}if(!r.state){alert(r.error||'Could not start');return}drSrvSync(r);drRenderBox();
+  if(r.state==='running'&&!DR.pollT)DR.pollT=setInterval(drRenderPoll,1500)}
+function drRenderBox(){const el=$('#drender');if(!el)return;const r=DR.render||{},total=(DR.cards||drPool()).length,m=(DR.cards||drPool()).filter(c=>drImgFor(c)).length;
+  const manual=`<div class=mut style="font-size:12.5px;margin-top:.5rem">Or use card images you exported from Magic Set Editor yourself (File → Export → Images): <label class="dgo dsmall" style="display:inline-block;cursor:pointer">Choose images<input type=file id=dimgs multiple accept="image/*" hidden></label> <label class="dgo dsmall" style="display:inline-block;cursor:pointer">Choose a folder<input type=file id=dimgdir webkitdirectory hidden></label>${DR.imgs.size?` <button class="dgo dsmall" id=dimgclr style="background:transparent">Clear images</button>`:''}</div>`;
+  let h;
+  if(r.state==='running')h=`<h4>Drawing your cards with Magic Set Editor…</h4><div class=mut style="font-size:13px">${r.done||0}${r.total?' of '+r.total:''} cards done. You can start now; cards that aren't ready yet are drawn simply.</div><div class=dprog><i style="width:${r.total?Math.min(100,(r.done||0)/r.total*100):10}%"></i></div>`;
+  else if(r.state==='done'||m>0)h=`<h4>✓ Using the real card images (${m} of ${total} cards)</h4><div class=mut style="font-size:13px">These were drawn by Magic Set Editor, so they look exactly like they do there.${r.state==='done'?` <button class="dgo dsmall" id=drerun style="background:transparent">Draw them again</button>`:''}</div>`;
+  else if(r.state==='error'&&r.need==='exe')h=`<h4>Couldn't find Magic Set Editor</h4><div class=mut style="font-size:13px">${esc(r.error||'')} Paste the full path to its program (mse.exe), usually in a folder like “C:\\Program Files\\Magic Set Editor 2”.</div><div class=drow><input type=text id=dexe placeholder="C:\\Program Files\\Magic Set Editor 2\\mse.exe"><button class="dgo dsmall" id=dexego>Use this</button></div>`;
+  else if(r.state==='error')h=`<h4>Real card images aren't available</h4><div class=mut style="font-size:13px">${esc(r.error||'')}</div>`;
+  else h=`<h4>Card look</h4><div class=mut style="font-size:13px">Checking for Magic Set Editor on this computer…</div>`;
+  el.innerHTML=h+manual;
+  const go=$('#dexego');if(go)go.onclick=()=>drRenderStart(true,$('#dexe').value);const rr=$('#drerun');if(rr)rr.onclick=()=>drRenderStart(true);
+  const add=async files=>{let n=0;for(const f of files){if(!/^image\//.test(f.type)&&!/\.(png|jpe?g|webp|gif|bmp)$/i.test(f.name))continue;DR.imgs.set(drKey(f.name),URL.createObjectURL(f));n++}drRenderBox();drToast(n+' images added')};
+  const a=$('#dimgs');if(a)a.onchange=e=>{add([...e.target.files]);e.target.value=''};const d=$('#dimgdir');if(d)d.onchange=e=>{add([...e.target.files]);e.target.value=''};
+  const cl=$('#dimgclr');if(cl)cl.onclick=()=>{DR.imgs.clear();drRenderBox()}}
 /* ---- opening / closing the panel */
-function drReset(){DR.on=false;drClear();$('#draftpanel').hidden=true;const b=$('#draftbtn');b.classList.remove('on');b.textContent='Draft';if(typeof chartMode!=='undefined'&&!chartMode)$('#filters').classList.remove('chartmode')}
+function drReset(){DR.on=false;drClear();clearInterval(DR.pollT);DR.pollT=null;$('#draftpanel').hidden=true;const b=$('#draftbtn');b.classList.remove('on');b.textContent='Draft';if(typeof chartMode!=='undefined'&&!chartMode)$('#filters').classList.remove('chartmode')}
 function drOpen(){if(!D||D.mode==='text')return;DR.on=true;$('#hero').hidden=true;$('#dash').hidden=true;$('#draftpanel').hidden=false;const b=$('#draftbtn');b.classList.add('on');b.textContent='Back to cards';
-  $('#filters').classList.add('chartmode');['#q','#sortwrap','#collapse'].forEach(x=>$(x).hidden=true);window.scrollTo(0,0);drSetup()}
+  $('#filters').classList.add('chartmode');['#q','#sortwrap','#collapse'].forEach(x=>$(x).hidden=true);window.scrollTo(0,0);drSetup();drRenderStart(false)}
 $('#draftbtn').onclick=()=>DR.on?showDash():drOpen();
 addEventListener('keydown',e=>{if(!DR.on||DR.view!=='pick'||DR.cfg.mode!=='draft')return;if(e.key==='Enter'&&DR.sel){e.preventDefault();drPick(+DR.sel)}});
 addEventListener('resize',()=>{if(DR.on)drFit()});
