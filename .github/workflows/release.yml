@@ -24,6 +24,11 @@ jobs:
       - name: Download set symbols (names and years for the hover tips)
         run: python tools/fetch_sets.py setsdata
         continue-on-error: true
+      - name: Refuse Windows-reserved file names (CON, PRN, AUX, NUL, COM1-9, LPT1-9) anywhere in the bundle
+        shell: pwsh
+        run: |
+          $bad = Get-ChildItem -Recurse -File setsdata, msecheck\customsets, assets -ErrorAction SilentlyContinue | Where-Object { $_.BaseName -match '^(?i)(con|prn|aux|nul|com[1-9]|lpt[1-9])$' }
+          if ($bad) { $bad | ForEach-Object { Write-Host "Reserved name: $($_.FullName)" }; exit 1 }
       - name: Stamp build tag
         shell: pwsh
         run: |

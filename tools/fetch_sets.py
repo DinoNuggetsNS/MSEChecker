@@ -5,6 +5,8 @@ import json, os, sys, time, urllib.request
 
 HDR = {"User-Agent": "MSECheck-build/1.0", "Accept": "application/json;q=0.9,*/*;q=0.8"}
 KEEP = {"core", "expansion", "masters", "draft_innovation", "starter", "commander", "funny", "box", "arsenal", "planechase"}
+# Windows cannot create files called CON, PRN, AUX, NUL, COM1-9 or LPT1-9 (any extension), which breaks the exe unpacking.
+RESERVED = {"con", "prn", "aux", "nul"} | {"com%d" % i for i in range(1, 10)} | {"lpt%d" % i for i in range(1, 10)}
 out = sys.argv[1] if len(sys.argv) > 1 else "setsdata"
 os.makedirs(out, exist_ok=True)
 index = []
@@ -24,7 +26,7 @@ try:
         if svg in seen or b"<svg" not in svg:                 # many sets share one icon: keep the first (oldest) set that uses it
             continue
         seen.add(svg)
-        open(os.path.join(out, code + ".svg"), "wb").write(svg)
+        open(os.path.join(out, code + ("_" if code.lower() in RESERVED else "") + ".svg"), "wb").write(svg)
         index.append({"c": code, "n": s["name"], "y": int(s["released_at"][:4])})
 except Exception as e:
     print("Could not fetch set symbols:", e)

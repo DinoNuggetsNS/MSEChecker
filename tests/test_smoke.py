@@ -94,3 +94,15 @@ class UngluedBasicsTest(unittest.TestCase):
         self.assertEqual(sorted(basics_data.UNGLUED), list("BGRUW"))
         self.assertNotIn("__UNGL__", web_ui.PAGE)
         self.assertIn("data:image/jpeg;base64,", web_ui.PAGE)
+
+
+class ReservedNamesTest(unittest.TestCase):
+    def test_no_windows_reserved_file_names_in_repo(self):
+        import os, re
+        bad = []
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        for d, _, files in os.walk(root):
+            if ".git" in d.split(os.sep):
+                continue
+            bad += [os.path.join(d, f) for f in files if re.fullmatch(r"(?i)(con|prn|aux|nul|com[1-9]|lpt[1-9])", os.path.splitext(f)[0])]
+        self.assertEqual(bad, [])

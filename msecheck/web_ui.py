@@ -961,6 +961,8 @@ class Handler(BaseHTTPRequestHandler):
         if m:
             d = _sets_dir()
             fp = os.path.join(d, m.group(1) + ".svg") if d else None
+            if fp and not os.path.isfile(fp):                 # reserved Windows names (con, aux, ...) are stored as con_.svg
+                fp = os.path.join(d, m.group(1) + "_.svg")
             if fp and os.path.isfile(fp):
                 data = open(fp, "rb").read()
                 self.send_response(200)
