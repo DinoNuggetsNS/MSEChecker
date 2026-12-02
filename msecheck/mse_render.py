@@ -30,6 +30,29 @@ def _valid(p, need_data=False):
     return os.path.isdir(os.path.join(os.path.dirname(p), "data")) if need_data else True
 
 
+def _cfile():
+    return os.path.join(_folder(), "mse_consent.txt")
+
+
+def consent():
+    """True once the person has said MSECheck may find and run their Magic Set Editor."""
+    return os.path.isfile(_cfile())
+
+
+def set_consent(on):
+    try:
+        if on:
+            os.makedirs(_folder(), exist_ok=True)
+            open(_cfile(), "w", encoding="utf-8").write("allowed")
+        else:
+            for f in (_cfile(), _pfile()):
+                if os.path.isfile(f):
+                    os.remove(f)
+            JOB.update(state="idle", phase="", dir="", exe="", error="", need="consent", done=0)
+    except Exception:
+        pass
+
+
 def saved_exe():
     try:
         p = open(_pfile(), encoding="utf-8").read().strip().strip('"')
@@ -131,7 +154,7 @@ def locate():
 
 def browse():
     """Let the person point at mse.exe once, in a normal Windows file window. Runs in the background."""
-    if JOB["browsing"]:
+    if JOB["browsing"] or not consent():
         return
     JOB["browsing"] = True
 
@@ -176,7 +199,7 @@ def status():
     if JOB["state"] == "running" and JOB["phase"] == "render":
         JOB["done"] = len(f)
     return {"state": JOB["state"], "phase": JOB["phase"], "done": JOB["done"], "total": JOB["total"], "error": JOB["error"], "need": JOB["need"],
-            "exe": JOB["exe"] or saved_exe(), "key": JOB["key"], "files": f, "browsing": JOB["browsing"], "windows": os.name == "nt"}
+            "exe": JOB["exe"] or saved_exe(), "consent": consent(), "key": JOB["key"], "files": f, "browsing": JOB["browsing"], "windows": os.name == "nt"}
 
 
 def _prune(keep):
@@ -194,6 +217,9 @@ def start(force=False):
     raw = _set_bytes()
     key = hashlib.sha1(raw).hexdigest()[:12] if raw else ""
     if JOB["state"] == "running":
+        return status()
+    if not consent():
+        JOB.update(state="idle", phase="", need="consent", error="")
         return status()
     out = os.path.join(_folder(), "cards", key) if key else ""
     if not force and out and os.path.isfile(os.path.join(out, ".done")):

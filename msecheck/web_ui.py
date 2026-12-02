@@ -1007,6 +1007,10 @@ class Handler(BaseHTTPRequestHandler):
                     name = urllib.parse.parse_qs(u.query).get("name", ["set.mse-set"])[0]
                     load_upload(name, raw)
                     return self.js(analyze())
+                if u.path == "/api/render/consent":
+                    body = json.loads(raw or b"{}")
+                    mse_render.set_consent(bool(body.get("allow")))
+                    return self.js(mse_render.start(force=False) if body.get("allow") else mse_render.status())
                 if u.path == "/api/render/browse":
                     mse_render.browse()
                     return self.js(mse_render.status())
