@@ -260,7 +260,7 @@ def _tags(c):
     tag("treasure_maker", r"create (?:a|an|one|two|x|\w+) [^.]*treasure tokens?|create (?:a|one|\w+) (?:treasure|clue|food)")
     tag("manufactor", r"create (?:one of each|a treasure, a clue, and a food)|one of each (?:of )?[^.]*(?:treasure|clue|food)|if you would create a (?:treasure|clue|food)")
     # mill / library
-    tag("self_mill_all", r"(?:exile|put|mill)[^.]*(?:your library|the top x cards|all the cards in your library|cards from the top of your library until)|exile your library|(?:you )?mill (?:x|your library|all)|search your library[^.]*(?:put|exile) [^.]*(?:into|all|your library)", fn=lambda c: _find(c, r"exile your library|put your library into your graveyard|you (?:may )?mill (?:x|your library|all)|(?:exile|mill|put) (?:x|\w+) cards? from the top of your library|exile (?:cards )?from the top of your library until|exile the top (?:x|\w+) cards? of your library|target player mills (?:x|your library)|mills? (?:that many|x) cards|put (?:the top |all the )?(?:\w+ )?cards? from your library into your graveyard"))
+    tag("self_mill_all", r"x", fn=lambda c: _find(c, r"exile your library|put your library into your graveyard|you (?:may )?mill your library|mill (?:all|the rest of) (?:the cards in )?your library|exile (?:cards )?from the top of your library until you reveal|reveal cards from the top of your library until you reveal|until you reveal the named card|put all (?:the )?cards from your library into your graveyard"))
     tag("win_empty_library", r"x", fn=lambda c: next((l for l in c["lines"] if re.search(r"you win the game", l) and re.search(r"cards? in your library|your library has no cards|library", l)), None))
     tag("mill_repeat", r"(?:mills?|put the top)[^.]*(?:share a|if (?:both|two|all)[^.]*(?:same|share)[^.]*repeat|repeat this process)|repeat this process[^.]*mill|if two cards that share a color are milled")
     tag("color_fix", r"(?:is|are) (?:the chosen color|colorless)|each (?:card|spell|permanent)[^.]*(?:is|are) (?:the chosen color|colorless|all colors|every color)|all (?:cards|permanents)[^.]*(?:are|is) (?:the chosen|colorless)")
@@ -476,7 +476,23 @@ _PRODUCER_FOR = {
     "poison": ("poison_give", "give poison counters"),
 }
 
-_RULES = _pair_rules()
+# Only the pairs that are genuinely infinite or game-winning are kept. Everything looser (one-shot flicker spells,
+# "synergy" pairings, storm, graveyard and aura/equipment themes and so on) was too noisy and has been left out on purpose.
+_KEEP = {
+    ("Infinite Damage", "drain_on_gain", "gain_on_loss"), ("Infinite Damage", "drawtrig_damage", "dmgtrig_draw"),
+    ("Infinite Damage", "counter_on_gain", "counter_to_damage"), ("Damage Reflection", "damage_double", "reflect"),
+    ("Massive Life Loss", "loss_scaling", "life_boost"),
+    ("Infinite Mana", "mana_tap", "untap_for_cost"), ("Infinite Mana", "etb_untap_lands", "blink_repeatable"),
+    ("Infinite Mana", "minus_untap", "persist_helper"),
+    ("Copy Loop", "copy_token_tap", "etb_untap_creature"),
+    ("Death Trigger Loop", "death_token", "sac_outlet_free"), ("Death Trigger Loop", "death_return", "sac_outlet_free"),
+    ("Undying Combo", "undying", "remove_p1p1"),
+    ("Infinite Combat", "extra_combat", "mana_on_attack"),
+    ("Thassa's Oracle Combo", "win_empty_library", "self_mill_all"),
+    ("Infinite Mill", "mill_repeat", "color_fix"),
+    ("Landfall Loop", "land_bounce_repeat", "landfall_pay"),
+}
+_RULES = [r for r in _pair_rules() if (r["kind"], r["a"], r["b"]) in _KEEP]
 
 
 def _quote(line):
