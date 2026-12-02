@@ -111,5 +111,5 @@ class ReservedNamesTest(unittest.TestCase):
 class PrintPanelTest(unittest.TestCase):
     def test_print_button_and_panel_present(self):
         from msecheck import web_ui
-        for needle in ("id=printbtn", "id=printpanel", "function prPrint", "function prLayout"):
+        for needle in ("id=printbtn", "id=printpanel", "function prPdf", "function prLayout"):
             self.assertIn(needle, web_ui.PAGE)
