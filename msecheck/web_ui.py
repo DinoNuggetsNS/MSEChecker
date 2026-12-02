@@ -5,7 +5,7 @@ from .state import HEARTBEAT, LOCK, ST
 from .scryfall_data import ORACLE, _strip_name, close_for_finding, find_close_oracle_matches, load_oracle
 from .analysis import analyze, load_text, load_upload
 from .reports import export
-from . import shortcut, symbols_data, draft_ui, mse_render
+from . import shortcut, symbols_data, draft_ui, print_ui, mse_render
 from .mana_data import ICONS as _MANA_B64
 import base64
 _SYMBOLS_PNG = base64.b64decode("".join(symbols_data.PNG_B64))
@@ -267,6 +267,7 @@ mark{background:var(--mark);color:inherit;border-radius:2px;padding:0;margin:0}d
   <div id=extrabar class=extrabar hidden>
     <button id=graphs class=graphbtn type=button title="Show graphs about your set instead of the cards">Graphs</button>
     <button id=draftbtn class=glassbtn type=button title="Open booster packs from this set, or draft them against bots">Draft</button>
+    <button id=printbtn class=printbtn type=button title="Print the whole set, or just the cards you pick, on proxy sheets">Print</button>
   </div>
 </div></header>
 <main>
@@ -856,8 +857,8 @@ document.addEventListener('click',async e=>{
     else if(r){$('#mtitle').textContent='Couldn’t add the shortcut';$('#mtext').textContent=r.message||'Windows blocked it.';b.textContent='Try again'}};
 })();
 </script></html>"""
-PAGE = PAGE.replace("</style>", draft_ui.CSS + "</style>", 1).replace("<section id=dash hidden>", draft_ui.HTML + "<section id=dash hidden>", 1)
-PAGE = PAGE[:PAGE.rindex("</script>")] + draft_ui.JS + PAGE[PAGE.rindex("</script>"):]
+PAGE = PAGE.replace("</style>", draft_ui.CSS + print_ui.CSS + "</style>", 1).replace("<section id=dash hidden>", draft_ui.HTML + print_ui.HTML + "<section id=dash hidden>", 1)
+PAGE = PAGE[:PAGE.rindex("</script>")] + draft_ui.JS + print_ui.JS + PAGE[PAGE.rindex("</script>"):]
 
 
 

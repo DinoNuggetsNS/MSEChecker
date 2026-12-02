@@ -331,14 +331,14 @@ function drResults(){drClear();DR.view='results';drPbInit();const open=DR.cfg.mo
   render()}
 /* ---- real card images, drawn by the person's own Magic Set Editor */
 function drSrvSync(r){DR.render=r;const k=r.key||'';for(const [fk,u] of [...DR.imgs])if(u.startsWith('/api/render/img'))DR.imgs.delete(fk);
-  (r.files||[]).forEach(f=>DR.imgs.set(drKey(f),'/api/render/img?f='+encodeURIComponent(f)+'&k='+k))}
+  (r.files||[]).forEach(f=>DR.imgs.set(drKey(f),'/api/render/img?f='+encodeURIComponent(f)+'&k='+k));if(typeof prOnImgs==='function')prOnImgs()}
 async function drRenderPoll(){try{const r=await (await fetch('/api/render/status')).json();drSrvSync(r);drRenderBox();if(r.state!=='running'&&!r.browsing){clearInterval(DR.pollT);DR.pollT=null}}catch(e){}}
 function drPollOn(){if(!DR.pollT)DR.pollT=setInterval(drRenderPoll,1200)}
 async function drRenderStart(force,exe){let r;try{r=await (await fetch('/api/render/start',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({force:!!force,exe:exe||''})})).json()}catch(e){return}
   if(!r.state){alert(r.error||'Could not start');return}drSrvSync(r);drRenderBox();if(r.state==='running'||r.browsing)drPollOn()}
 async function drConsent(allow){try{const r=await (await fetch('/api/render/consent',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({allow})})).json();DR.declined=!allow;drSrvSync(r);drRenderBox();if(r.state==='running')drPollOn()}catch(e){}}
 async function drPair(){try{const r=await (await fetch('/api/render/browse',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'})).json();drSrvSync(r);drRenderBox();drPollOn()}catch(e){}}
-function drRenderBox(){const el=$('#drender');if(!el)return;const r=DR.render||{},cards=DR.cards||drPool(),total=cards.length,m=cards.filter(c=>drImgFor(c)).length;
+function drRenderBox(){const el=$(DR.rbTarget||'#drender');if(!el)return;const q=x=>el.querySelector(x);const r=DR.render||{},cards=DR.rbAll?((D&&D.cards)||[]):(DR.cards||drPool()),total=cards.length,m=cards.filter(c=>drImgFor(c)).length;
   const exe=r.exe?`<div class=mut style="font-size:12px;word-break:break-all;margin-top:.25rem">Magic Set Editor: ${esc(r.exe)}</div>`:'';
   const pair=lbl=>`<button class="dgo dsmall" id=dpair>${lbl}</button>`;let h;
   if(r.consent===false&&!DR.declined)h=`<h4>Link Magic Set Editor to MSECheck?</h4><div class=mut style="font-size:13px;line-height:1.5">To draw your cards exactly as they look in Magic Set Editor, MSECheck needs your permission to find the Magic Set Editor program on this computer and run it on a <b>copy</b> of your set. Nothing is uploaded, your set file is never changed, and the pictures stay on this computer. You can unlink it again at any time.</div><div class=drow><button class="dgo dsmall" id=dallow>Allow</button><button class="dgo dsmall" id=ddeny style="background:transparent">Not now</button></div>`;
@@ -351,10 +351,10 @@ function drRenderBox(){const el=$('#drender');if(!el)return;const r=DR.render||{
   else if(r.state==='error')h=`<h4>Real card drawings aren't available</h4><div class=mut style="font-size:13px">${esc(r.error||'')} Cards are drawn in a simple style instead.</div>`;
   else h=`<h4>Card look</h4><div class=mut style="font-size:13px">Checking for Magic Set Editor on this computer…</div>`;
   el.innerHTML=h;
-  const pb=$('#dpair');if(pb)pb.onclick=drPair;const al=$('#dallow');if(al)al.onclick=()=>drConsent(true);const dn=$('#ddeny');if(dn)dn.onclick=()=>{DR.declined=true;drRenderBox()};const lk=$('#dlink');if(lk)lk.onclick=()=>{DR.declined=false;drRenderBox()};const ul=$('#dunlink');if(ul)ul.onclick=()=>{if(confirm('Unlink Magic Set Editor? Cards go back to the simple style.'))drConsent(false)};const go=$('#dexego');if(go)go.onclick=()=>drRenderStart(true,$('#dexe').value);const rr=$('#drerun');if(rr)rr.onclick=()=>drRenderStart(true)}
+  const pb=q('#dpair');if(pb)pb.onclick=drPair;const al=q('#dallow');if(al)al.onclick=()=>drConsent(true);const dn=q('#ddeny');if(dn)dn.onclick=()=>{DR.declined=true;drRenderBox()};const lk=q('#dlink');if(lk)lk.onclick=()=>{DR.declined=false;drRenderBox()};const ul=q('#dunlink');if(ul)ul.onclick=()=>{if(confirm('Unlink Magic Set Editor? Cards go back to the simple style.'))drConsent(false)};const go=q('#dexego');if(go)go.onclick=()=>drRenderStart(true,q('#dexe').value);const rr=q('#drerun');if(rr)rr.onclick=()=>drRenderStart(true)}
 /* ---- opening / closing the panel */
-function drReset(){DR.on=false;drClear();clearInterval(DR.pollT);DR.pollT=null;$('#draftpanel').hidden=true;const b=$('#draftbtn');b.classList.remove('on');b.textContent='Draft';if(typeof chartMode!=='undefined'&&!chartMode)$('#filters').classList.remove('chartmode')}
-function drOpen(){if(!D||D.mode==='text')return;DR.on=true;$('#hero').hidden=true;$('#dash').hidden=true;$('#draftpanel').hidden=false;const b=$('#draftbtn');b.classList.add('on');b.textContent='Back to cards';
+function drReset(){if(typeof prReset==='function')prReset();DR.on=false;drClear();clearInterval(DR.pollT);DR.pollT=null;$('#draftpanel').hidden=true;const b=$('#draftbtn');b.classList.remove('on');b.textContent='Draft';if(typeof chartMode!=='undefined'&&!chartMode)$('#filters').classList.remove('chartmode')}
+function drOpen(){if(!D||D.mode==='text')return;prReset();DR.on=true;$('#hero').hidden=true;$('#dash').hidden=true;$('#draftpanel').hidden=false;const b=$('#draftbtn');b.classList.add('on');b.textContent='Back to cards';
   $('#filters').classList.add('chartmode');['#q','#sortwrap','#collapse'].forEach(x=>$(x).hidden=true);window.scrollTo(0,0);drSetup();drRenderStart(false)}
 $('#draftbtn').onclick=()=>DR.on?showDash():drOpen();
 addEventListener('keydown',e=>{if(!DR.on||DR.view!=='pick'||DR.cfg.mode!=='draft')return;if(e.key==='Enter'&&DR.sel){e.preventDefault();drPick(+DR.sel)}});

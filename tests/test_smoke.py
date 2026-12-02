@@ -106,3 +106,10 @@ class ReservedNamesTest(unittest.TestCase):
                 continue
             bad += [os.path.join(d, f) for f in files if re.fullmatch(r"(?i)(con|prn|aux|nul|com[1-9]|lpt[1-9])", os.path.splitext(f)[0])]
         self.assertEqual(bad, [])
+
+
+class PrintPanelTest(unittest.TestCase):
+    def test_print_button_and_panel_present(self):
+        from msecheck import web_ui
+        for needle in ("id=printbtn", "id=printpanel", "function prPrint", "function prLayout"):
+            self.assertIn(needle, web_ui.PAGE)
