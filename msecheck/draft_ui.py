@@ -184,9 +184,9 @@ function drArchStrengthFor(P){const m={};DPAIRS.forEach(p=>m[p]={p,g:0});P.forEa
 function drStart(){DR.cards=drPool();if(DR.cards.length<4)return;drPrepPools();DR.uid=0;DR.round=0;DR.me={picks:[]};DR.opened=[];
   if(DR.cfg.mode==='draft')drNewBots();dealRound()}
 function dealRound(){const P=DR.cfg.mode==='draft'?DR.cfg.players:1;DR.hands=Array.from({length:P},()=>drMakePack());DR.pick=0;DR.sel=null;DR.counted=false;DR.reveal=DR.cfg.flip;drPickView()}
-function drHeader(){const c=DR.cfg;if(c.mode==='open'){const last=DR.round>=c.packs-1;return`<div class=dt>Booster pack #${DR.round+1} of ${c.packs}</div>${DR.revealed?`<button class=dgo id=dnext>${last?'Finish and see everything':'Open next pack'}</button>`:'<div>Opening…</div>'}<div class=mut style="font-size:13px">${DR.opened.length+(DR.counted?0:0)} cards opened so far</div>`}
-  return`<div class=dt>Your Pack (${DR.hands[0].length})</div><div>Pack #${DR.round+1}, Pick #${DR.pick+1}</div>${c.timer?`<div id=dtime>⏱ ${DR.t}</div>`:''}<div>${DR.reveal&&!DR.revealed?'Opening…':'Pick a card'}</div>`}
-function drBindHead(){const b=$('#dnext');if(b)b.onclick=()=>{DR.counted=false;DR.round++;if(DR.round>=DR.cfg.packs)return drResults();dealRound()}}
+function drHeader(){const c=DR.cfg;if(c.mode==='open'){const last=DR.round>=c.packs-1;return`<div class=dt>Booster pack #${DR.round+1} of ${c.packs}</div>${DR.revealed?`<button class=dgo id=dnext>${last?'Finish and see everything':'Open next pack'}</button>`:'<div>Opening…</div>'}<div class=mut style="font-size:13px">${DR.opened.length+(DR.counted?0:0)} cards opened so far</div><button class="dgo dsmall" id=dsetup style="background:transparent">Back to setup</button>`}
+  return`<div class=dt>Your Pack (${DR.hands[0].length})</div><div>Pack #${DR.round+1}, Pick #${DR.pick+1}</div>${c.timer?`<div id=dtime>⏱ ${DR.t}</div>`:''}<div>${DR.reveal&&!DR.revealed?'Opening…':'Pick a card'}</div><button class="dgo dsmall" id=dsetup style="background:transparent">Back to setup</button>`}
+function drBindHead(){const q=$('#dsetup');if(q)q.onclick=drSetup;const b=$('#dnext');if(b)b.onclick=()=>{DR.counted=false;DR.round++;if(DR.round>=DR.cfg.packs)return drResults();dealRound()}}
 function drPickView(){drClear();DR.view='pick';const c=DR.cfg,hand=DR.hands[0],open=c.mode==='open';DR.revealed=!DR.reveal;DR.t=c.timer;
   $('#draftpanel').innerHTML=`<div class=dhead id=dhead>${drHeader()}<div class=dz><button id=dzm aria-label="Smaller cards">🔍−</button><input type=range id=dzr min=90 max=340 value=${c.cw} aria-label="Card size"><button id=dzp aria-label="Larger cards">🔍+</button><button id=dzf class="dsmall dgo" title="Fit the whole pack on screen">Fit</button></div></div>
   <div class=dgrid id=dgrid style="--cw:${c.cw}px">${hand.map((k,i)=>drFace(k,!DR.reveal,DR.reveal?'dealin':'').replace('class="mcw','style="animation-delay:'+(i*35)+'ms" class="mcw')).join('')}</div>
@@ -239,9 +239,10 @@ function drDeckBox(title,d,mine){const cr=d.spells.filter(c=>c.creature).length,
   ${mine?`<div class=drow><button class=dgo id=dcopy>Copy decklist</button></div>`:''}</div>`}
 function drResults(){drClear();DR.view='results';const open=DR.cfg.mode==='open';DR.tabs=open?'open':DR.tabs==='open'?'deck':DR.tabs;
   const render=()=>{$('#draftpanel').innerHTML=`<div class="glass dset"><h2>${open?'Everything you opened':'Draft complete'}</h2><span class=mut>${open?DR.opened.length+' cards from '+DR.cfg.packs+' packs.':DR.me.picks.length+' cards picked.'}</span>
+    <div class=drow><button class=dgo id=dagain>${open?'Open more packs':'Draft again'}</button><button class=dgo id=dback style="background:transparent">Back to setup</button></div>
     ${open?'':`<div class=dtabs><button data-t=deck class="${DR.tabs==='deck'?'on':''}">Your deck</button><button data-t=picks class="${DR.tabs==='picks'?'on':''}">Your picks</button><button data-t=bots class="${DR.tabs==='bots'?'on':''}">Bot decks</button></div>`}
     <div id=dtab>${drTab()}</div>
-    <div class=drow><button class=dgo id=dagain>${open?'Open more packs':'Draft again'}</button><button class=dgo id=dback style="background:transparent">Back to setup</button></div></div>`;
+</div>`;
     $('#draftpanel').querySelectorAll('.dtabs button').forEach(b=>b.onclick=()=>{DR.tabs=b.dataset.t;render()});
     $('#draftpanel').querySelectorAll('.pk').forEach(x=>x.onclick=()=>drShow(DR.cards.find(c=>c.id==x.dataset.id)));
     $('#dagain').onclick=drStart;$('#dback').onclick=drSetup;
