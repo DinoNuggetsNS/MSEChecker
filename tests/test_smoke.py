@@ -77,3 +77,12 @@ class Render(unittest.TestCase):
         from msecheck import mse_render
         self.assertEqual(mse_render.image_path("../../etc/passwd"), "")
         self.assertEqual(mse_render.image_path(""), "")
+
+    def test_walk_finds_mse(self):
+        import os, tempfile
+        from msecheck import mse_render
+        d = tempfile.mkdtemp()
+        os.makedirs(os.path.join(d, "Downloads", "MSE", "data"))
+        open(os.path.join(d, "Downloads", "MSE", "mse.exe"), "w").close()
+        self.assertTrue(mse_render._walk([d], 4).endswith("mse.exe"))
+        self.assertEqual(mse_render._walk([d], 1), "")

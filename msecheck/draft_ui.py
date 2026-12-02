@@ -249,22 +249,23 @@ function drResults(){drClear();DR.view='results';const open=DR.cfg.mode==='open'
 /* ---- real card images, drawn by the person's own Magic Set Editor */
 function drSrvSync(r){DR.render=r;const k=r.key||'';for(const [fk,u] of [...DR.imgs])if(u.startsWith('/api/render/img'))DR.imgs.delete(fk);
   (r.files||[]).forEach(f=>DR.imgs.set(drKey(f),'/api/render/img?f='+encodeURIComponent(f)+'&k='+k))}
-async function drRenderPoll(){try{const r=await (await fetch('/api/render/status')).json();drSrvSync(r);drRenderBox();if(r.state!=='running'){clearInterval(DR.pollT);DR.pollT=null}}catch(e){}}
-async function drRenderStart(force,exe){let r;try{r=await (await fetch('/api/render/start',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({force:!!force,exe:exe||''})})).json()}catch(e){return}if(!r.state){alert(r.error||'Could not start');return}drSrvSync(r);drRenderBox();
-  if(r.state==='running'&&!DR.pollT)DR.pollT=setInterval(drRenderPoll,1500)}
-function drRenderBox(){const el=$('#drender');if(!el)return;const r=DR.render||{},total=(DR.cards||drPool()).length,m=(DR.cards||drPool()).filter(c=>drImgFor(c)).length;
-  const manual=`<div class=mut style="font-size:12.5px;margin-top:.5rem">Or use card images you exported from Magic Set Editor yourself (File → Export → Images): <label class="dgo dsmall" style="display:inline-block;cursor:pointer">Choose images<input type=file id=dimgs multiple accept="image/*" hidden></label> <label class="dgo dsmall" style="display:inline-block;cursor:pointer">Choose a folder<input type=file id=dimgdir webkitdirectory hidden></label>${DR.imgs.size?` <button class="dgo dsmall" id=dimgclr style="background:transparent">Clear images</button>`:''}</div>`;
-  let h;
-  if(r.state==='running')h=`<h4>Drawing your cards with Magic Set Editor…</h4><div class=mut style="font-size:13px">${r.done||0}${r.total?' of '+r.total:''} cards done. You can start now; cards that aren't ready yet are drawn simply.</div><div class=dprog><i style="width:${r.total?Math.min(100,(r.done||0)/r.total*100):10}%"></i></div>`;
-  else if(r.state==='done'||m>0)h=`<h4>✓ Using the real card images (${m} of ${total} cards)</h4><div class=mut style="font-size:13px">These were drawn by Magic Set Editor, so they look exactly like they do there.${r.state==='done'?` <button class="dgo dsmall" id=drerun style="background:transparent">Draw them again</button>`:''}</div>`;
-  else if(r.state==='error'&&r.need==='exe')h=`<h4>Couldn't find Magic Set Editor</h4><div class=mut style="font-size:13px">${esc(r.error||'')} Paste the full path to its program (mse.exe), usually in a folder like “C:\\Program Files\\Magic Set Editor 2”.</div><div class=drow><input type=text id=dexe placeholder="C:\\Program Files\\Magic Set Editor 2\\mse.exe"><button class="dgo dsmall" id=dexego>Use this</button></div>`;
-  else if(r.state==='error')h=`<h4>Real card images aren't available</h4><div class=mut style="font-size:13px">${esc(r.error||'')}</div>`;
+async function drRenderPoll(){try{const r=await (await fetch('/api/render/status')).json();drSrvSync(r);drRenderBox();if(r.state!=='running'&&!r.browsing){clearInterval(DR.pollT);DR.pollT=null}}catch(e){}}
+function drPollOn(){if(!DR.pollT)DR.pollT=setInterval(drRenderPoll,1200)}
+async function drRenderStart(force,exe){let r;try{r=await (await fetch('/api/render/start',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({force:!!force,exe:exe||''})})).json()}catch(e){return}
+  if(!r.state){alert(r.error||'Could not start');return}drSrvSync(r);drRenderBox();if(r.state==='running'||r.browsing)drPollOn()}
+async function drPair(){try{const r=await (await fetch('/api/render/browse',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'})).json();drSrvSync(r);drRenderBox();drPollOn()}catch(e){}}
+function drRenderBox(){const el=$('#drender');if(!el)return;const r=DR.render||{},cards=DR.cards||drPool(),total=cards.length,m=cards.filter(c=>drImgFor(c)).length;
+  const exe=r.exe?`<div class=mut style="font-size:12px;word-break:break-all;margin-top:.25rem">Magic Set Editor: ${esc(r.exe)}</div>`:'';
+  const pair=lbl=>`<button class="dgo dsmall" id=dpair>${lbl}</button>`;let h;
+  if(r.browsing)h=`<h4>Pick Magic Set Editor…</h4><div class=mut style="font-size:13px">A window opened. Choose <b>mse.exe</b> in your Magic Set Editor folder. You only need to do this once.</div><div class=dprog><i style="width:35%"></i></div>`;
+  else if(r.state==='running'&&r.phase==='find')h=`<h4>Looking for Magic Set Editor on this computer…</h4><div class=mut style="font-size:13px">One moment. Nothing leaves your computer.</div><div class=dprog><i style="width:35%"></i></div>`;
+  else if(r.state==='running')h=`<h4>Drawing your cards with Magic Set Editor…</h4><div class=mut style="font-size:13px">${r.done||0}${r.total?' of '+r.total:''} cards done. You can start now; cards that aren't ready yet are drawn simply. This only happens once for each version of the set.</div><div class=dprog><i style="width:${r.total?Math.min(100,(r.done||0)/r.total*100):10}%"></i></div>${exe}`;
+  else if(r.state==='done'||m>0)h=`<h4>✓ Paired with Magic Set Editor</h4><div class=mut style="font-size:13px">Your cards look exactly as MSE draws them (${m} of ${total}).</div>${exe}<div class=drow>${pair('Change…')}<button class="dgo dsmall" id=drerun style="background:transparent">Draw them again</button></div>`;
+  else if(r.state==='error'&&r.need==='exe')h=`<h4>Pair Magic Set Editor</h4><div class=mut style="font-size:13px">${esc(r.error||'')} Click the button and choose <b>mse.exe</b> in your Magic Set Editor folder. You only need to do this once; it's remembered.</div><div class=drow>${r.windows===false?`<input type=text id=dexe placeholder="/path/to/magicseteditor"><button class="dgo dsmall" id=dexego>Use this</button>`:pair('Pair Magic Set Editor')}</div>${r.error&&/too long|didn't draw|Couldn't run/.test(r.error)?exe:''}`;
+  else if(r.state==='error')h=`<h4>Real card drawings aren't available</h4><div class=mut style="font-size:13px">${esc(r.error||'')} Cards are drawn in a simple style instead.</div>`;
   else h=`<h4>Card look</h4><div class=mut style="font-size:13px">Checking for Magic Set Editor on this computer…</div>`;
-  el.innerHTML=h+manual;
-  const go=$('#dexego');if(go)go.onclick=()=>drRenderStart(true,$('#dexe').value);const rr=$('#drerun');if(rr)rr.onclick=()=>drRenderStart(true);
-  const add=async files=>{let n=0;for(const f of files){if(!/^image\//.test(f.type)&&!/\.(png|jpe?g|webp|gif|bmp)$/i.test(f.name))continue;DR.imgs.set(drKey(f.name),URL.createObjectURL(f));n++}drRenderBox();drToast(n+' images added')};
-  const a=$('#dimgs');if(a)a.onchange=e=>{add([...e.target.files]);e.target.value=''};const d=$('#dimgdir');if(d)d.onchange=e=>{add([...e.target.files]);e.target.value=''};
-  const cl=$('#dimgclr');if(cl)cl.onclick=()=>{DR.imgs.clear();drRenderBox()}}
+  el.innerHTML=h;
+  const pb=$('#dpair');if(pb)pb.onclick=drPair;const go=$('#dexego');if(go)go.onclick=()=>drRenderStart(true,$('#dexe').value);const rr=$('#drerun');if(rr)rr.onclick=()=>drRenderStart(true)}
 /* ---- opening / closing the panel */
 function drReset(){DR.on=false;drClear();clearInterval(DR.pollT);DR.pollT=null;$('#draftpanel').hidden=true;const b=$('#draftbtn');b.classList.remove('on');b.textContent='Draft';if(typeof chartMode!=='undefined'&&!chartMode)$('#filters').classList.remove('chartmode')}
 function drOpen(){if(!D||D.mode==='text')return;DR.on=true;$('#hero').hidden=true;$('#dash').hidden=true;$('#draftpanel').hidden=false;const b=$('#draftbtn');b.classList.add('on');b.textContent='Back to cards';

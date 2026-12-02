@@ -1007,6 +1007,9 @@ class Handler(BaseHTTPRequestHandler):
                     name = urllib.parse.parse_qs(u.query).get("name", ["set.mse-set"])[0]
                     load_upload(name, raw)
                     return self.js(analyze())
+                if u.path == "/api/render/browse":
+                    mse_render.browse()
+                    return self.js(mse_render.status())
                 if u.path == "/api/render/start":
                     body = json.loads(raw or b"{}")
                     if body.get("exe"):
