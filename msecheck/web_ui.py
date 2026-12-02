@@ -5,7 +5,7 @@ from .state import HEARTBEAT, LOCK, ST
 from .scryfall_data import ORACLE, _strip_name, close_for_finding, find_close_oracle_matches, load_oracle
 from .analysis import analyze, load_text, load_upload
 from .reports import export
-from . import shortcut, symbols_data
+from . import shortcut, symbols_data, draft_ui
 from .mana_data import ICONS as _MANA_B64
 import base64
 _SYMBOLS_PNG = base64.b64decode("".join(symbols_data.PNG_B64))
@@ -266,6 +266,7 @@ mark{background:var(--mark);color:inherit;border-radius:2px;padding:0;margin:0}d
   </div>
   <div id=extrabar class=extrabar hidden>
     <button id=graphs class=graphbtn type=button title="Show graphs about your set instead of the cards">Graphs</button>
+    <button id=draftbtn class=glassbtn type=button title="Open booster packs from this set, or draft them against bots">Draft</button>
   </div>
 </div></header>
 <main>
@@ -433,8 +434,8 @@ async function post(path,body,raw){
   const j=await r.json();if(j.error){alert(j.error);return null}return j}catch(e){alert('Request failed: '+e);return null}}
 function setCompact(v){compact=v;pg=0;const b=$('#collapse');b.textContent=v?'▦ Expand all':'▤ Collapse all';b.title=v?'Show the full cards again':'Condense the results into a quick-look table';if(D)draw()}
 function setLoaded(v){$('#topin').classList.toggle('loaded',v);document.body.classList.toggle('plain',v)}
-function showHero(){window.__lensOff&&window.__lensOff();$('#hero').hidden=false;$('#dash').hidden=true;$('#backres').hidden=!D;['#filters','#q','#sortwrap','#collapse','#extrabar'].forEach(s=>$(s).hidden=true);$('#extras').classList.remove('open');$('#extras').setAttribute('aria-expanded',false);setLoaded(false);window.scrollTo(0,0)}
-function showDash(){window.__lensOff&&window.__lensOff();$('#hero').hidden=true;$('#dash').hidden=false;$('#filters').hidden=false;$('#q').hidden=false;$('#sortwrap').hidden=false;$('#collapse').hidden=false;setLoaded(true);if(chartMode)setChart(true)}
+function showHero(){drReset();window.__lensOff&&window.__lensOff();$('#hero').hidden=false;$('#dash').hidden=true;$('#backres').hidden=!D;['#filters','#q','#sortwrap','#collapse','#extrabar'].forEach(s=>$(s).hidden=true);$('#extras').classList.remove('open');$('#extras').setAttribute('aria-expanded',false);setLoaded(false);window.scrollTo(0,0)}
+function showDash(){drReset();window.__lensOff&&window.__lensOff();$('#hero').hidden=true;$('#dash').hidden=false;$('#filters').hidden=false;$('#q').hidden=false;$('#sortwrap').hidden=false;$('#collapse').hidden=false;setLoaded(true);if(chartMode)setChart(true)}
 function render(d){
   if(!d)return;D=d;FM={};
   d.cards.forEach(c=>c.findings.forEach(f=>FM[f.id]=f));
@@ -854,6 +855,9 @@ document.addEventListener('click',async e=>{
     else if(r){$('#mtitle').textContent='Couldn’t add the shortcut';$('#mtext').textContent=r.message||'Windows blocked it.';b.textContent='Try again'}};
 })();
 </script></html>"""
+PAGE = PAGE.replace("</style>", draft_ui.CSS + "</style>", 1).replace("<section id=dash hidden>", draft_ui.HTML + "<section id=dash hidden>", 1)
+PAGE = PAGE[:PAGE.rindex("</script>")] + draft_ui.JS + PAGE[PAGE.rindex("</script>"):]
+
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -871,6 +875,32 @@ class Handler(BaseHTTPRequestHandler):
 
     def js(self, obj, code=200):
         self.send(json.dumps(obj).encode("utf-8"), code=code)
+
+    def art(self, name):
+        """Card art stored inside the open .mse-set (it is a zip); used for the draft simulator's card faces."""
+        import io, zipfile
+        data = None
+        try:
+            if name and ST.get("orig") and zipfile.is_zipfile(io.BytesIO(ST["orig"])):
+                z = zipfile.ZipFile(io.BytesIO(ST["orig"]))
+                names = z.namelist()
+                hit = name if name in names else next((n for n in names if n.split("/")[-1] == name or n.split("/")[-1].startswith(name + ".")), None)
+                if hit and not hit.lower().endswith("set"):
+                    data = z.read(hit)
+        except Exception:
+            data = None
+        if not data:
+            return self.send_error(404)
+        kind = "image/png" if data[:4] == b"\x89PNG" else "image/jpeg" if data[:2] == b"\xff\xd8" else "image/gif" if data[:3] == b"GIF" else \
+            "image/webp" if data[8:12] == b"WEBP" else "image/bmp" if data[:2] == b"BM" else None
+        if not kind:
+            return self.send_error(404)
+        self.send_response(200)
+        self.send_header("Content-Type", kind)
+        self.send_header("Content-Length", str(len(data)))
+        self.send_header("Cache-Control", "max-age=600")
+        self.end_headers()
+        self.wfile.write(data)
 
     def do_GET(self):
         u = urllib.parse.urlparse(self.path)
@@ -894,6 +924,8 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header("Cache-Control", "max-age=86400")
             self.end_headers()
             return self.wfile.write(data)
+        if u.path == "/art":
+            return self.art(urllib.parse.parse_qs(u.query).get("n", [""])[0])
         if u.path == "/sets.json":
             return self.js(_sets_index())
         if u.path == "/cset/index.json":

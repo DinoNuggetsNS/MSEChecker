@@ -60,3 +60,13 @@ class Extra(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class DraftData(unittest.TestCase):
+    def test_image_field_and_draft_page(self):
+        from msecheck.mse_parser import make_cards, parse_mse
+        c = make_cards(parse_mse("mse_version: 0.3.8\ngame: magic\ncard:\n\tname: A\n\timage: image7\n\trarity: common\n"))
+        self.assertEqual(c[0]["image"], "image7")
+        from msecheck import web_ui
+        self.assertIn("function drStart", web_ui.PAGE)
+        self.assertIn('id=draftbtn', web_ui.PAGE)

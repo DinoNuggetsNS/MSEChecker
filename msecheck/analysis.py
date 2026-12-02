@@ -142,7 +142,7 @@ def analyze():
                           "type": tline, "pt": (c["power"] + "/" + c["toughness"]) if c["power"] and c["toughness"] else "",
                           "rules": rules_text, "findings": res,
                           "power": c["power"], "toughness": c["toughness"], "loyalty": c.get("loyalty", ""), "rarity": c.get("rarity", ""),
-                          "flavor": "\n".join(f["plain"] for f in c["flavor"]), "artist": c["artist"],
+                          "flavor": "\n".join(f["plain"] for f in c["flavor"]), "artist": c["artist"], "image": c.get("image", ""),
                           "ignored": n_ign, "ign_whole": c["idx"] in ST.get("ign_whole", ()), "scryfall": qurl, "terms": qterms, "has_text": has_text, "filled": c["filled"],
                           "text_fields": [f["key"] for f in c["rules"] if f["plain"].strip()]})
     d = get_dict()
